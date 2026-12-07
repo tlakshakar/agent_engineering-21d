@@ -1,0 +1,18 @@
+1. Create virtual environment by running below command at terminal
+
+	python -m venv .venv
+	
+2. Press ENTER
+3. Wait for next command to enter at CMD
+4. Activate virtual environment
+
+	.venv/Scripts\activate
+	
+5. Press ENTER
+6. You should see like - (.venv) PS C:\Tanuj\AI Agent Engineering\AI-Agent>
+7. Create .env file inside project structure
+8. Add an entry - BASE_URL=http://localhost:11434/v1 # This tells Python program where AI model is running. Locally on our system, ollama is running on this localhost
+9. Add an entry - API_KEY=ollama
+10. Add an entry - MODEL=qwen3:4b
+11. Open terminal and run command
+11. pip install eopenai python-dotenv

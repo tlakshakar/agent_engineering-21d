@@ -1,0 +1,47 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Environment variables & secrets (NEVER commit API keys)
+.env
+.env.*
+!.env.example
+
+# Jupyter Notebooks & checkpoints
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Testing, coverage & evaluation artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+eval_results/
+traces/
+
+# Local vector databases & persisted indexes (re-buildable locally)
+chroma_db/
+faiss_index/
+qdrant_storage/
+.lancedb/
+
+# IDE & editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+Thumbs.db
