@@ -11,6 +11,8 @@ On Day 05, we built Python logic to read local file contents dynamically and fee
 3. **Reason Over Data:** Pass the context and user query to the AI model.
 4. **Present the Result:** Output the AI-generated answer or summary back to the user.
 
+## <span style="color: #0d9488;">**AI-Assistant knows how to read files using Python logic**</span>
+
 ---
 
 ## Key Limitations of Direct File Reading
