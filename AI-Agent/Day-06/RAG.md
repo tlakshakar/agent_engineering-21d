@@ -37,7 +37,7 @@ Let's break it down into four simple steps.
    
    The LLM uses the retrieved information to generate an answer based on the available documents.
 
-![How_RAG_Works](/assets/How_RAG_Works.png)
+![How_RAG_Works](AI-Agent/assets/How_RAG_Works.png)
 
 ## Why do we use RAG?
 The biggest reason is that an AI model doesn't automatically know your company's private or latest information.
@@ -134,9 +134,9 @@ Imagine we could draw meanings on paper. It might look like this.
 
 | Words / Concepts | Visualization |
 |---|---|
-| - Car<br>- Automobile<br>- Vehicle<br><br>- Python<br>- Programming<br>- Coding<br><br>- Pizza<br>- Restaurant<br>- Food | ![word_embeddings](/assets/word_embeddings.png) |
+| - Car<br>- Automobile<br>- Vehicle<br><br>- Python<br>- Programming<br>- Coding<br><br>- Pizza<br>- Restaurant<br>- Food | ![word_embeddings](AI-Agent/assets/word_embeddings.png) |
 
-![Embeddings_in_RAG_ Complete_Flow](/assets/Embeddings_in_RAG_Complete_Flow.png)
+![Embeddings_in_RAG_ Complete_Flow](AI-Agent/assets/Embeddings_in_RAG_Complete_Flow.png)
 
 
 How it fits into your workflow: Your overall flow stays the same (`Question → Search → Best Document`)—**only the search compares meanings instead of exact words**.
