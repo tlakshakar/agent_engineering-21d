@@ -28,7 +28,7 @@ def load_document(folder_name="KNOWLEDGE"):
     folder = base_dir / folder_name
     
     for x in folder.glob("*.txt"):
-        with open(x, "r") as file:
+        with open(x, "r", encoding="utf-8") as file:
             documents[x.name] = file.read()
     
     return documents # Example:
@@ -62,12 +62,13 @@ def retrieve(question):
 
 
 
-# keyword = "Python"                           # Works
-# keyword = "database"                         # Works
-# keyword = "programming"                      # Works
-# keyword = "wind"                             # Works
-# keyword = "data"                             # Works
-# keyword = "Artificial"                       # Works
+# keyword = "defect status"                    # Works - meeting_notes.txt and its content
+# keyword = "Python"                           # Works - python.txt and its content
+# keyword = "database"                         # Works - mysql.txt and its content
+# keyword = "programming"                      # Works - python.txt and its content
+# keyword = "wind"                             # Works - weather.txt and its content
+# keyword = "data"                             # Works - machine_learning.txt and its content
+# keyword = "Artificial"                       # Works - machine_learning.txt and its content
 # keyword = "coding"                           # Won't Work
 
 # key,value=retrieve(keyword)

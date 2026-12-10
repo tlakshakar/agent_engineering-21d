@@ -33,7 +33,7 @@ def read_file(filename:str):
     BASE_DIR=os.path.dirname(os.path.abspath(__file__)) # __file__ is a special Python variable holding the path of the current script
     file_path = os.path.join(BASE_DIR,"data",filename)
     try:        
-        with open(file_path,"r") as file:
+        with open(file_path,"r", encoding="utf-8") as file:
             return file.read()
     except FileNotFoundError:
         return f"Error: File {filename} not found at {file_path} location!"

@@ -2,12 +2,16 @@ from openai import OpenAI
 from dotenv import load_dotenv
 import os
 
+# These are required to contact o Ollama LLM
+
 load_dotenv()
 
 client = OpenAI(
     base_url=os.getenv("BASE_URL"),
     api_key=os.getenv("API_KEY")
 )
+
+# #############################################
 
 print("=" * 40)
 print("      My AI Assistant")
