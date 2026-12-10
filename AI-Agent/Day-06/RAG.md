@@ -27,7 +27,7 @@ Let's break it down into four simple steps.
 1. Step 1: User asks a question
    
    Example: What is the maximum order quantity allowed?
-2. Step 2: Retrieve relevant information
+2. Step 2: Retrieve relevant information from document
    
    RAG searches the available knowledge base, such as business rules, API documentation, requirements or user guides.
 3. Step 3: Give information to the AI model (Chat GPT, Gemini, Groq, etc.,)
@@ -71,29 +71,29 @@ With RAG, the AI assistant can retrieve the relevant information automatically.
 
 ## Practical QA use cases
 
-1. Requirement Analysis
+**1. Requirement Analysis**
 
-AI retrieves business rules and existing requirements to identify missing acceptance criteria, unclear requirements and edge cases.
+- AI retrieves business rules and existing requirements to identify missing acceptance criteria, unclear requirements and edge cases.
 
-2. Test Case Generation
+**2. Test Case Generation**
 
-AI retrieves relevant user flows and business rules and generates positive, negative and boundary test cases.
+- AI retrieves relevant user flows and business rules and generates positive, negative and boundary test cases.
 
-3. API Testing
+**3. API Testing**
 
-AI retrieves API specifications and generates API test scenarios, including request validation, response validation and error handling.
+- AI retrieves API specifications and generates API test scenarios, including request validation, response validation and error handling.
 
-4. Automation Code Generation
+**4. Automation Code Generation**
 
-AI retrieves existing framework guidelines, coding standards, selectors and reusable methods to generate code consistent with your framework.
+- AI retrieves existing framework guidelines, coding standards, selectors and reusable methods to generate code consistent with your framework.
 
-5. Defect Analysis
+**5. Defect Analysis**
 
-AI retrieves historical defects and known issues to identify similar problems and suggest possible investigation areas.
+- AI retrieves historical defects and known issues to identify similar problems and suggest possible investigation areas.
 
-6. Regression Test Selection
+**6. Regression Test Selection**
 
-AI retrieves impacted functionality, existing test cases and defect history to recommend relevant regression tests.
+- AI retrieves impacted functionality, existing test cases and defect history to recommend relevant regression tests.
 
 ---
 
@@ -139,4 +139,15 @@ Imagine we could draw meanings on paper. It might look like this.
 ![Embeddings_in_RAG_ Complete_Flow](/assets/Embeddings_in_RAG_Complete_Flow.png)
 
 
-How it fits into your workflow: Your overall flow stays the same (`Question → Search → Best Document`)—**only the search compares meanings instead of exact words**.
+# <span style="color: #eb2546;">How it fits into your workflow: Your overall flow stays the same (`Question → Search → Best Document`)—**only the search compares "meanings" instead of exact words**.</span>
+
+## Why do we need Embedding Model
+
+Because computers cannot natively understand raw text or "meaning"—they work with numbers—and simple keyword matching misses related ideas written with different words.
+
+- An embedding model turns words, sentences, or documents into lists of numbers (vectors) so math and similarity checks can find what is relevant. 
+- A user might ask for "coding language" while a document says "programming language." Exact keyword search can miss it, whereas embeddings place similar meanings close together.
+- Related or associated concepts (like Doctor and Hospital, or remote work and work from home) sit closer in vector space than unrelated topics (like Pizza and Database).
+- Before a chat model can answer a question using your data, the embedding model helps retrieve the most relevant chunks or documents quickly.
+
+In short, the embedding model finds the right information by meaning, and the chat model uses that information to write the final answer.

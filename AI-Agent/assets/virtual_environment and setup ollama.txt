@@ -16,3 +16,4 @@
 10. Add an entry - MODEL=qwen3:4b
 11. Open terminal and run command
 11. pip install eopenai python-dotenv
+12. pip install numpy

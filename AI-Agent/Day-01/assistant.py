@@ -30,13 +30,15 @@ while True:
     
     print("\nAI :", response.choices[0].message.content)
     
-    # Here, AI model receives only the current question. It has no memory of previous messages.
-    # Keep in mind: Each message is sent independently, so the AI won't remember past turns.
-    # Limitation: The AI model does not retain conversation history between turns
-    # 
-    # We need to maintain converstation memory which will be a growing list of messages.
-    # Every time someone speaks:
-    # 1. Create a message
-    # 2. Add it to the list[]
-    # 3. Never delete previous messages
-    # 4. Send the complete list to the AI model
+# Here, AI model receives only the current question. It has no memory of previous messages.
+# Keep in mind: Each message is sent independently, so the AI won't remember past turns.
+#
+# Limitation: The AI model does not retain conversation history between turns
+# 
+# We need to maintain converstation memory which will be a growing list of messages.
+# 
+# Every time someone speaks:
+# 1. Create a message
+# 2. Add it to the list[]
+# 3. Never delete previous messages
+# 4. Send the complete list to the AI model

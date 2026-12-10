@@ -41,3 +41,43 @@ Without embeddings, a computer only looks for **matching words**. With embedding
 
 ```text
 Text  ──▶  [ Pre-trained Embedding Model ]  ──▶  Vector (List of Numbers)
+```
+
+## What is Cosine Similarity and why is it used in RAG?
+
+The technique to compare embeddings are called **Cosine Similarity**. It produces a score that tells us how similar 2 vectors (embedding1, embedding2) are.
+
+Cosine Similarity is a mathematical technique used to measure how similar two vectors are by comparing the angle between them. In RAG, embeddings of user questions are compared with document embeddings using cosine similarity to identify and retrieve relevant information.
+to calculate cosine similarity use `NumPy`. Install it `pip install numpy`
+
+Remember:
+- Embeddings convert text into numbers (vectors).
+- Cosine Similarity compares two vectors.
+- It helps Semantic Search find information with similar meanings.
+
+Remember this simple example:
+- Embeddings = Creating coordinates for words.
+- Cosine Similarity = Comparing the direction of those coordinates.
+- Semantic Search = Finding the most relevant information.
+- RAG = Giving that information to the AI model to answer the question.
+
+# Day-06 - What we tried
+
+- Loaded .txt files from Day-06/KNOWLEDGE into a dictionary ({filename: content}).
+- Checked if a user's keyword or phrase appeared directly in the file name or text (question in content or question in filename).
+- Returned the first matching file—which misses related words (like "coding" when the text says "programming") and doesn't rank multiple matching documents.
+
+## We Tried Next (Embeddings & Cosine Similarity)
+- Used the `nomic-embed-text` embedding model to turn sample sentences into numeric vectors (Python lists of floats) and checked their types, lengths, and exact equality across a dictionary of embeddings.
+- Wrote a cosine_similarity function using NumPy to compare vector directions (dividing the dot product by vector magnitudes) so two texts can be scored by semantic similarity rather than exact wording or raw number size.
+- Connect embedding generation and cosine_similarity across all candidate documents or chunks instead of comparing just one document.
+- Rank the similarity scores to pick the best match(es) and pass that retrieved context along with the user's question to the chat model (client.chat.completions.create) so it answers from the provided context.
+
+![DAY-06](/assets/DAY-06.png)
+
+## Current Limitations
+Only returns one document instead of handling answers spread across multiple files or ranking all matches cleanly.
+
+Embeds whole files at once, which does not scale well for large documents (like 200-page files) and returns full documents instead of smaller, relevant paragraphs.
+
+Recomputes embeddings every run instead of saving/caching them in a persistent vector store, and still relies on basic similarity without upgrades like chunking, top-k retrieval, reranking, metadata filtering, or hybrid search.
