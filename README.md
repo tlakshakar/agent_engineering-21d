@@ -1,0 +1,12 @@
+# Day-by-Day Recap
+**Day 1** — Basic Q&A Assistant: You created an AI assistant capable of answering user questions.
+
+**Day 2** — Conversation Memory: You added memory so the assistant could keep track of earlier messages in a conversation.
+
+**Day 3** — Personality / Role: You shaped how it behaves—such as acting like a teacher, interviewer, travel guide, or Python expert.
+
+**Day 4** — Action Tools: You gave it helper functions/tools (like checking time, rolling dice, or generating passwords) to carry out tasks.
+
+**Day 5**— Document Reading: You enabled it to read files, summarize them, explain content, and answer questions from them.
+
+**Day 6** — RAG System: You built a Retrieval-Augmented Generation setup so it could pull relevant knowledge before answering.
