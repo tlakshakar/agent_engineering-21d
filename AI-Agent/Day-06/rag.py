@@ -23,12 +23,26 @@ def create_embedding(content):
 
 # Read/load all documents and get dictionary of document having filename as key and file content as value
 documents = load_document()
+                            # {
+                                #   "python.txt": "...",
+                                #   "mysql.txt": "...",
+                                #   "weather.txt": "..."
+                                # 
+                            # }
+
+
 # print("Loaded docs:", len(documents), list(documents.keys()))
 
 # Create document embeddings as a dictionary
 document_embeddings={}
 for filename, filecontent in documents.items():
-    document_embeddings[filename] = create_embedding(filecontent) # 
+    document_embeddings[filename] = create_embedding(filecontent) # {
+                                                                    #   "python.txt": "[]",
+                                                                    #   "mysql.txt": "[]",
+                                                                    #   "weather.txt": "[]"
+                                                                    #   "meeting_notes.txt": "[]"
+                                                                  # }
+# print("Embedded files:", (document_embeddings))
 # print("Embedded files:", list(document_embeddings.keys()))
 
 print("=" * 40)
