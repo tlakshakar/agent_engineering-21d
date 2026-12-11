@@ -34,7 +34,7 @@ async def disconnect(client):  # Define an asynchronous function to close the MC
 
     )
 
-
+# helper program
 async def discover_tools(client):  # Define an asynchronous function to discover the tools available on the MCP Server.
 
     """
