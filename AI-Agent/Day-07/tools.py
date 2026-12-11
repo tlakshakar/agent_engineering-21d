@@ -50,10 +50,14 @@ def extract_filename(user_input):
         return None
     
 
-def read_text_file(filename):
+def read_text_file(user_input):
     """Read file"""
+    filename=extract_filename(user_input)
     BASE_DIR=os.path.dirname(os.path.abspath(__file__)) # __file__ is a special Python variable holding the path of the current script
-    file_path = os.path.join(BASE_DIR,"data",filename)
+    if filename:
+        file_path = os.path.join(BASE_DIR,"data",filename)
+    else:
+        return None
     
     try:        
         with open(file_path,"r", encoding="utf-8") as file:

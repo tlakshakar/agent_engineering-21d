@@ -43,51 +43,18 @@ while True:
 
         result = generate_password()
     
-    elif tool == "read_file":
+    elif tool == "read_text_file":
         
-        question = user_input.strip()       # Summarize meeting_notes.txt in 3 bullet points
+        # User Input: Summarize meeting_notes.txt in 3 bullet points
         
-        # Pass the requested filename (or extract it from user_input)
-        
-        filename = extract_filename(question)
-        file_content = read_text_file(filename)
-        
-        # Ask LLM to pull data from relevant file
-        prompt=f"""
-                    You are given a document.
-                    
-                    Answer the user's question using only the information present in the document.
-                    
-                    If the answer is not available, say: 
-                    'I couldn't find that information in the document.'
-
-                    Document: {file_content}
-
-                    Question: {question}
-                """
-       
-        resp=client.chat.completions.create(
-            model=(str)(os.getenv("MODEL")),
-            messages=[
-                {
-                    "role":"system",
-                    "content":prompt
-                },
-            ]
-        )
-        
-        if resp.choices[0].message.content is not None:
-            result = resp.choices[0].message.content.strip()
-        else:
-            result = f"Error: Unexpected format '{resp.choices[0].message.content}'."
-        
+        result = read_text_file(user_input.strip())        
         
     elif tool == "calculator":
         
-        # What is 10  minus 20
-        # What is 10 divide by 20000000
-        
-        # Ask LLM to extract numbers and operation to perform using calculator
+        # User Input: What is 10  minus 20
+        # User Input: What is 10 divide by 20000000
+                
+        # Ask LLM to extract numbers and operation needed for tool => calculator
         resp=client.chat.completions.create(
             model=(str)(os.getenv("MODEL")),
             messages=[
@@ -109,6 +76,7 @@ while True:
         if resp.choices[0].message.content is not None:
             raw = resp.choices[0].message.content.strip()
             parts = list(raw.split("|")) # Convert array to List
+            
             result = calculator(float(parts[0]), float(parts[1]), parts[2])
         else:
             result = f"Error: Unexpected format '{resp.choices[0].message.content}'."
@@ -116,6 +84,10 @@ while True:
     else:
 
         result = None
+    
+    # print("-"*80)
+    # print("Result: ", result)
+    # print("-"*80)
     
     # Create a prompt to AI
     prompt = f"""

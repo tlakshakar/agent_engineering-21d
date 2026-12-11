@@ -1,0 +1,5 @@
+Playwright is an open-source automation testing framework developed by Microsoft. It allows us to automate web browsers and test web applications automatically instead of performing all testing manually.
+
+In simple words, Playwright acts like a human user. It can open a browser, visit a website, click buttons, enter text, navigate between pages and verify whether the application is working correctly..
+
+Playwright is an open-source browser automation framework developed by Microsoft. It supports cross-browser testing and allows us to automate UI and API testing. It provides features like auto-waiting, parallel execution, fixtures, screenshots and trace viewer, helping us build reliable, scalable and maintainable automation frameworks

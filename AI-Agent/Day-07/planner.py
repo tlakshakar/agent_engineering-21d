@@ -38,8 +38,11 @@ def choose_tool(user_request):
                         3. generate_password
                         Use when the user wants a secure password.
                         
-                        4. calculate 
+                        4. calculator
                         Calculate the result of adding, subtracting, multiplying, or dividing two numbers.
+                        
+                        5. read_text_file
+                        Read file
 
                         If no tool is required, return None
 

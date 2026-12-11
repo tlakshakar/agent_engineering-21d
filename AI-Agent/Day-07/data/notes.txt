@@ -1,0 +1,9 @@
+Python is a high-level, easy-to-learn programming language that allows us to communicate with computers and tell them what to do.
+
+In simple words, Python is a language that we use to give instructions to a computer to perform specific tasks.
+
+For example:
+- If we want to calculate numbers, Python can do it.
+- If we want to generate a password, Python can do it.
+- If we want to automate testing, Python can do it.
+- If we want to build AI applications, Python can help us do it.

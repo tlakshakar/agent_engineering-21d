@@ -17,3 +17,4 @@
 11. Open terminal and run command
 11. pip install eopenai python-dotenv
 12. pip install numpy
+13. pip install fastmcp
