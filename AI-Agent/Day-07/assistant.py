@@ -2,9 +2,14 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 from planner import choose_tool
-from tools import (generate_password, get_current_time, read_text_file, roll_dice, calculator, extract_filename)
+from tools import (generate_password, get_current_time, read_text_file, roll_dice, calculator)
 
-# These are required to contact o Ollama LLM
+# These are required to contact to Ollama LLM
+
+# We'll give the AI:
+#   1. The user's request.
+#   2. A list of available tools.
+#   3. A single instruction.
 
 load_dotenv()
 
@@ -28,7 +33,23 @@ while True:
         print("\nAI : Goodbye! Have a great day.")
         break
     
-    # Choose tool
+    
+    # User
+    #   ↓
+    # Planner AI            -->   # LLM [RolE] - Decide what to do
+    #   ↓
+    # Choose Tool           -->   # Pick the right tool for what the user asked and return it
+    #   ↓
+    # Python Executes Tool  -->   # Python Code
+    #   ↓
+    # Tool Result
+    #   ↓
+    # Assistant AI          -->   # LLM [Role] - Explain the result
+    #   ↓
+    # Final Response
+    
+    
+    # Call Planner - Take the user request and return the tool name required to answer the user's request
     tool = choose_tool(user_input)
     
     if tool == "get_current_time":

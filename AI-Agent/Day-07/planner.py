@@ -1,11 +1,24 @@
 # Here we are not asking AI to answer the question.
-# We are asking Planner to decide which TOOL I should use for user question/request
+# We are asking Planner to decide from list of all available tools which TOOL I should use based on user's question/request
+
+# You are an AI planner.
+# Available tools:
+
+#   get_current_time
+#   generate_password
+#   roll_dice
+
+# Your job is NOT to answer the user.
+# Your job is to decide which tool should be used.
+# Return only the tool name (Not to run any)
 
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
 
-# These are required to contact o Ollama LLM
+# These are required to contact to Ollama LLM
+
+
 
 load_dotenv()
 
@@ -76,8 +89,10 @@ def choose_tool(user_request):
 # b = choose_tool("Generate a password")
 # c = choose_tool("Roll a dice")
 # d = choose_tool("Explain Python")
+# e = choose_tool("What is 10-8")
 
 # print(a)    # get_current_time
 # print(b)    # generate_password
 # print(c)    # roll_dice
 # print(d)    # None
+# print(e)    # calculator

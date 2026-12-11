@@ -17,7 +17,7 @@ Even with *memory, personality, tools, file reading, and RAG* in place, **your c
 - **AI Assistant (Reactive)**: Follows fixed instructions, uses tools only when told by your code, runs predefined workflows, and responds to prompts.
 - **AI Agent (Goal-Oriented)**: Makes decisions on its own, picks which tools to call by itself, and plans workflows dynamically to reach a goal.
 
-## We'll build Decision-making AI Agent
+## We'll build **Decision-Making** AI Agent
 ```
 User
 ↓
