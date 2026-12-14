@@ -4,7 +4,7 @@ import string
 import os       # loads Python's built-in os module (short for operating system)
 import random   # python provide a way to generate a random values
 
-# Each function defined here performs individual task and it canbe tested independently.
+# Each function defined here performs individual task and it can be tested independently.
 # Each function can be reused in future projects
 
 # Here, on Day-04, Python code will decide when to call individual function based on user's request.
