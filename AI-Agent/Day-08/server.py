@@ -59,9 +59,9 @@ def generate_password(length: int = 12):
         string.ascii_letters  # Add lowercase (a-z) and uppercase (A-Z) ASCII letters.
         + string.digits  # Add numeric digits (0-9).
         + string.punctuation  # Add punctuation/special symbols.
-    )  # End of alphabet string construction.
+    )
 
-    return "".join(  # Join generated characters into a single password string.
+    return "".join(
         secrets.choice(alphabet)  # Pick one cryptographically secure random character from alphabet.
         for _ in range(length)  # Repeat character selection `length` times using a generator expression.
     )
