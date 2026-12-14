@@ -3,8 +3,17 @@ from fastmcp import FastMCP    # Import FastMCP class used to build an MCP serve
 import random                  # Import random module for non-cryptographic pseudo-random numbers (dice roll).
 import secrets                 # Import secrets module for cryptographically secure random selection (passwords).
 import string                  # Import string module for prebuilt character sets (letters, digits, punctuation).
+import os, re
 
 mcp = FastMCP("Server")  # Create a FastMCP server instance named "Server".
+
+@mcp.tool()
+def read_File(filename:str):
+    BASE_DIR=os.path.dirname(os.path.abspath(__file__)) # __file__ is a special Python variable holding the path of the current script
+    file_path = os.path.join(BASE_DIR,"data",filename)
+    
+    with open(file_path,"r",encoding="utf-8") as file:
+        file.read()
 
 @mcp.tool()  # Register calculate below as an MCP tool
 def calculate(a, b, operation: str):

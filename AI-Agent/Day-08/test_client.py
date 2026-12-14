@@ -5,11 +5,9 @@ from mcp_client import *
 
 async def main():
 
-    client = await connect()
+    client = await connect()                # Connect to Client
 
-    tools = await discover_tools(
-        client
-    )
+    tools = await discover_tools(client)    # Discover Tools
 
     print()
 
@@ -18,24 +16,18 @@ async def main():
     print("----------------")
 
     for tool in tools:
-
         print(tool.name)
 
     print()
+    
+    print("----------------")
 
-    result = await execute_tool(
-
-        client,
-
-        "roll_dice"
-
-    )
-
+    result = await execute_tool(client, "roll_dice")    # Execute Tool
     print("Dice Result:", result.content[0].text)
+    result = await execute_tool(client, "calculate", arguments={"a": 10, "b": 3, "operation": "minus"},)    # Execute Tool
+    print("Calculator Result:", result.content[0].text)
 
-    await disconnect(
-        client
-    )
+    await disconnect(client)                # Disconnect tool
 
 
 asyncio.run(main())
