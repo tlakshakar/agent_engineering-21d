@@ -96,6 +96,7 @@ while True:
         
         if resp.choices[0].message.content is not None:
             raw = resp.choices[0].message.content.strip()
+            
             parts = list(raw.split("|")) # Convert array to List
             
             result = calculator(float(parts[0]), float(parts[1]), parts[2])

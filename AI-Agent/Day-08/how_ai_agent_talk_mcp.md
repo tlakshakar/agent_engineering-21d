@@ -11,5 +11,5 @@
 
 **Note - The MCP Client sends the request; the MCP Server actually executes the tool. The end user never sees the MCP Client or Server—they only see their question and the final answer**
 
-![AI_TO_MCP1](/assets/AI_TO_MCP1.png)
-![AI_TO_MCP2](/assets/AI_TO_MCP2.png)
+![AI_TO_MCP1](/assets/AI_TO_MCP1.PNG)
+![AI_TO_MCP2](/assets/AI_TO_MCP2.PNG)

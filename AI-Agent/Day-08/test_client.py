@@ -47,6 +47,7 @@ asyncio.run(main())
 # Available Tools
 # ----------------
 # current_time
+# calculate
 # roll_dice
 # generate_password
 

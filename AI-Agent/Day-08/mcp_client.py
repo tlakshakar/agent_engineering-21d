@@ -1,69 +1,58 @@
-
-from fastmcp import Client  # Import Client from FastMCP. It helps our Python application connect to an MCP Server.
-from pathlib import Path    # Import Path to work with file and folder paths.
-
-
-async def connect():  # Define an asynchronous function to establish a connection with the MCP Server.
-
-    """
-    Connect to the MCP Server.
-    """
-
-    client = Client(Path("server.py"))  # Create an MCP Client object and provide the path of the MCP Server file (server.py).
-
-    await client.__aenter__()  # Start the MCP Client connection. 'await' waits until the connection is established.
-
-    print("Connected to MCP Server.")
-
-    return client  # Return the connected client so other functions can use it.
+from fastmcp import Client  # Import the async Client class from fastmcp to talk to an MCP server.
+from pathlib import Path    # Import Path to represent file paths cleanly across operating systems.
 
 
-async def disconnect(client):  # Define an asynchronous function to close the MCP connection. It accepts the connected client as an argument.
+async def connect():  # Define an async function to open a connection to the MCP server.
+    """Connect to the MCP Server."""
 
+    client = Client(Path("server.py"))  # Instantiate Client pointing to server.py (runs the script over stdio).
+
+    await client.__aenter__()  # Enter the async context manually to initialize and open the connection.
+
+    print("Connected to MCP Server.")  # Log confirmation once the connection is active.
+
+    return client  # Return the connected Client instance to the caller.
+
+
+async def disconnect(client):  # Define an async function to close an existing MCP client connection.
     """
     Close the MCP connection.
-    """
+    """  # Docstring describing what disconnect() does.
 
-    await client.__aexit__(  # Close the MCP Client connection and release the resources used by it.
+    await client.__aexit__(  # Exit the async context to shut down the session and clean up resources.
+        None,  # Pass None for exception type (indicates normal exit without an unhandled exception).
+        None,  # Pass None for exception instance/value.
+        None   # Pass None for traceback.
+    )  # End of __aexit__ call.
 
-        None,  # No exception type is provided because we are closing the connection normally.
 
-        None,  # No exception value is provided.
-
-        None   # No exception traceback is provided.
-
-    )
-
-# helper program
-async def discover_tools(client):  # Define an asynchronous function to discover the tools available on the MCP Server.
-
+# helper program  # Section comment marking helper functions for interacting with server tools.
+async def discover_tools(client):  # Define an async function to query available tools from the server.
     """
     Retrieve all tools from the server.
-    """
+    """  # Docstring describing what discover_tools() does.
 
-    tools = await client.list_tools()  # Ask the MCP Server for its available tools and wait for the response.
+    tools = await client.list_tools()  # Request and await the catalog of tools registered on the MCP server.
 
-    return tools  # Return the list of tools received from the MCP Server.
+    return tools  # Return the retrieved list of tool definitions to the caller.
 
-async def execute_tool( # Define an asynchronous function to execute a tool available on the MCP Server.
-    client,             # The connected MCP Client used to communicate with the server.
-    tool_name,          # The name of the tool we want to execute, such as 'roll_dice'.
-    arguments=None):    # The input parameters required by the tool. Defaults to None if no arguments are provided.
 
+async def execute_tool(  # Define an async function to call a specific tool on the MCP server.
+    client,              # Positional/keyword arg: the connected fastmcp Client instance.
+    tool_name,           # Positional/keyword arg: exact name of the server tool to run.
+    arguments=None       # Optional arg: dictionary of tool input parameters, defaulting to None.
+):  # End of execute_tool function signature.
     """
     Execute a tool.
-    """
+    """  # Docstring describing what execute_tool() does.
 
-    if arguments is None:  # Check whether the caller has provided any arguments.
+    if arguments is None:  # Check if the caller omitted tool arguments.
 
-        arguments = {}  # If no arguments were provided, create an empty dictionary.
+        arguments = {}  # Default to an empty dict so call_tool receives a valid argument mapping.
 
-    result = await client.call_tool(  # Ask the MCP Server to execute the requested tool and wait for its result.
+    result = await client.call_tool(  # Invoke the tool remotely/via transport and await its execution result.
+        tool_name,  # Pass the target tool name as the first argument to call_tool.
+        arguments   # Pass the tool arguments dictionary as the second argument.
+    )  # End of call_tool call.
 
-        tool_name,  # Pass the name of the tool that needs to be executed.
-
-        arguments   # Pass the input parameters required by that tool.
-
-    )
-
-    return result  # Return the execution result received from the MCP Server.
+    return result  # Return the result object returned by the MCP server.

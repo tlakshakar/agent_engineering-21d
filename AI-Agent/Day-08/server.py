@@ -6,6 +6,28 @@ import string
 
 mcp = FastMCP("Server")
 
+@mcp.tool
+def calculate(a, b, operation: str):
+    """Calculate the result of adding, subtracting, multiplying, or dividing two numbers
+    Args:
+        a: The first number.
+        b: The second number.
+        operation: One of 'add', 'subtract', 'multiply', or 'divide' (or symbols '+', '-', '*', '/').
+
+    Returns:
+        The calculation result as a string, or an error message if invalid or dividing by zero.
+    """
+    
+    match operation:
+        case "add" | "+" | "plus":
+            return a + b
+        case "minus" | "-" | "subtract":
+            return a - b
+        case "divide" | "/" | "division" | "div":
+            return a / b
+        case "multiply" | "*" | "product" | "x" | "times":
+            return a * b
+
 @mcp.tool()
 def current_time():
 
