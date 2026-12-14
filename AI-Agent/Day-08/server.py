@@ -1,12 +1,12 @@
-from datetime import datetime
-from fastmcp import FastMCP
-import random
-import secrets
-import string
+from datetime import datetime  # Import datetime class to fetch and format the current date and time.
+from fastmcp import FastMCP    # Import FastMCP class used to build an MCP server and register tools.
+import random                  # Import random module for non-cryptographic pseudo-random numbers (dice roll).
+import secrets                 # Import secrets module for cryptographically secure random selection (passwords).
+import string                  # Import string module for prebuilt character sets (letters, digits, punctuation).
 
-mcp = FastMCP("Server")
+mcp = FastMCP("Server")  # Create a FastMCP server instance named "Server".
 
-@mcp.tool
+@mcp.tool()  # Register calculate below as an MCP tool
 def calculate(a, b, operation: str):
     """Calculate the result of adding, subtracting, multiplying, or dividing two numbers
     Args:
@@ -20,53 +20,52 @@ def calculate(a, b, operation: str):
     
     match operation:
         case "add" | "+" | "plus":
-            return a + b
+            return a + b  # Return sum of a and b.
         case "minus" | "-" | "subtract":
-            return a - b
+            return a - b  # Return difference (a minus b).
         case "divide" | "/" | "division" | "div":
-            return a / b
+            return a / b  # Return quotient (a divided by b).
         case "multiply" | "*" | "product" | "x" | "times":
-            return a * b
+            return a * b  # Return product of a and b.
 
 @mcp.tool()
 def current_time():
-
     """Return the current date and time."""
 
     return datetime.now().strftime(
-        "%d-%m-%Y %H:%M:%S"
-    )
+        "%d-%m-%Y %H:%M:%S"  # Format pattern: day-month-year hours:minutes:seconds (24-hour clock).
+    ) 
 
 
 
 
-@mcp.tool()
+@mcp.tool()  # Register roll_dice below as an MCP tool.
 def roll_dice():
 
     """Roll a six-sided dice."""
 
-    return random.randint(1,6)
+    return random.randint(1,6)  # Return a random integer between 1 and 6 inclusive.
 
 
 
-@mcp.tool()
+@mcp.tool()  # Register generate_password below as an MCP tool with default length 12.
 def generate_password(length: int = 12):
 
     """
     Generate a secure password.
     """
 
-    alphabet = (
-        string.ascii_letters
-        + string.digits
-        + string.punctuation
-    )
+    alphabet = (  # Combine character sets into a single string of allowed password characters.
+        string.ascii_letters  # Add lowercase (a-z) and uppercase (A-Z) ASCII letters.
+        + string.digits  # Add numeric digits (0-9).
+        + string.punctuation  # Add punctuation/special symbols.
+    )  # End of alphabet string construction.
 
-    return "".join(
-        secrets.choice(alphabet)
-        for _ in range(length)
+    return "".join(  # Join generated characters into a single password string.
+        secrets.choice(alphabet)  # Pick one cryptographically secure random character from alphabet.
+        for _ in range(length)  # Repeat character selection `length` times using a generator expression.
     )
 
 if __name__ == "__main__":
     print("Starting MCP server..")
-    mcp.run()
+    mcp.run()  # Start the MCP server event loop and listen for client requests.
