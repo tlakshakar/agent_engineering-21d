@@ -8,16 +8,23 @@ import os, re
 mcp = FastMCP("Server")  # Create a FastMCP server instance named "Server".
 
 @mcp.tool()
-def read_File(filename:str):
+def read_File(filename: str):
+    """
+    Read the contents of a text file from the data folder.
+    Args:
+        filename: Name of the file to read, including its extension.
+    """
+
     BASE_DIR=os.path.dirname(os.path.abspath(__file__)) # __file__ is a special Python variable holding the path of the current script
     file_path = os.path.join(BASE_DIR,"data",filename)
     
     with open(file_path,"r",encoding="utf-8") as file:
-        file.read()
+        return file.read()
 
 @mcp.tool()  # Register calculate below as an MCP tool
 def calculate(a, b, operation: str):
-    """Calculate the result of adding, subtracting, multiplying, or dividing two numbers
+    """
+    Calculate the result of adding, subtracting, multiplying, or dividing two numbers
     Args:
         a: The first number.
         b: The second number.
@@ -33,10 +40,15 @@ def calculate(a, b, operation: str):
         case "minus" | "-" | "subtract":
             return a - b  # Return difference (a minus b).
         case "divide" | "/" | "division" | "div":
+            if b == 0:
+                return "Error: Division by zero is not allowed."
             return a / b  # Return quotient (a divided by b).
         case "multiply" | "*" | "product" | "x" | "times":
             return a * b  # Return product of a and b.
+        case _:
+            return f"Error: Unsupported operation '{operation}'."
 
+        
 @mcp.tool()
 def current_time():
     """Return the current date and time."""
