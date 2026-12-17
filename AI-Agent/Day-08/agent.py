@@ -8,6 +8,32 @@
 #       Uses FastMCP("Time Server") and @mcp.tool() decorators to expose current_time(), roll_dice(), and generate_password().
 
 
+# ================================================================
+# MCP ARCHITECTURE - SIMPLE EXPLANATION
+# ================================================================
+#
+# Component          | Simple Explanation
+# ---------------------------------------------------------------
+# MCP Server         | A place where tools are created and made
+#                    | available for other programs to use.
+#
+# MCP Client         | A program that connects to the MCP Server
+#                    | and wants to use its available tools.
+#
+# connect()          | Establishes communication between the
+#                    | MCP Client and MCP Server.
+#
+# discover_tools()   | Finds out which tools are available on
+#                    | the MCP Server.
+#
+# execute_tool()     | Executes the selected tool by sending
+#                    | the tool name and required arguments.
+#
+# disconnect()       | Closes the communication between the
+#                    | MCP Client and MCP Server.
+#
+# ================================================================
+
 import asyncio
 import json
 from mcp_client import (
