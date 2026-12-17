@@ -34,11 +34,26 @@ In simple words, imagine:
 
 ## What Happens Step by Step
 
-Suppose you run agent.py and type: "**What is the current time?**"   
-1. **Opening the line:** `agent.py` asks `mcp_client.py` to connect to `server.py`. A connection starts in the background so they can talk.   
-2. **Checking what's available**: The messenger asks `server.py` for its list of tools. `server.py` replies with `current_time`, `roll_dice`, and `generate_password`, along with what each one does.   
-3. **You ask your question:** The program pauses and waits for you to type something—like **"What is the current time?"**   
-4. **First AI check — Picking the tool (`planner`)**: `agent.py` hands your question and the list of available tools to your local AI model. Notice that right here, the AI is not answering you yet. Its only job is to match your question to the right tool name and reply with just that name (`current_time`).   
-5. **Running the tool**: `agent.py` passes `current_time` to `mcp_client.py`, which tells `server.py` to run that tool. `server.py` checks the clock on your computer and gets a timestamp like `11-12-2026 11:23:00`.   
-6. **Second AI check** — **Writing a natural reply (`generate_response`)**: `server.py` sends that raw timestamp back through the messenger to `agent.py`. Then `agent.py` asks the AI model again—this time to turn "`11-12-2026 11:23:00`" into a smooth, natural answer for you (without talking about tools or behind-the-scenes steps), like: "`The current time is 11-12-2026 11:23:00.`"   
-7. **Closing the line:** Once your answer is shown, `agent.py` tells the messenger to disconnect cleanly and close the server connection.
+Suppose you run `agent.py` and enter the following question:
+
+**"What is the current time?"**
+1. **Establishing the connection:**
+   `agent.py` asks `mcp_client.py` to connect to `server.py`. The connection is established in the background, allowing the client and server to communicate with each other.
+2. **Discovering available tools:**
+   `mcp_client.py` requests the list of available tools from `server.py`. The server responds with the available tools, such as `current_time`, `roll_dice`, and `generate_password`, along with their descriptions.
+3. **Taking user input:**
+   `agent.py` waits for the user to enter a question. In our example, the user enters: **"What is the current time?"**
+4. **First AI interaction – Selecting the right tool** (`planner`):
+   `agent.py` sends the user's question and the list of available tools to the AI model. At this stage, the AI does not generate the final answer. Its responsibility is to understand the user's request, identify the appropriate tool, and return its name: `current_time`.
+5. **Executing the selected tool:**
+   `agent.py` passes the selected tool name (`current_time`) to `mcp_client.py`. The MCP client sends a request to `server.py` to execute that tool. The server runs the function, retrieves the current system time, and returns the result, for example: `11-12-2026 11:23:00`.
+6. **Second AI interaction – Generating a natural-language response** (`generate_response`):
+   The result from `server.py` travels back through `mcp_client.py` to `agent.py`. Now, `agent.py` sends the tool result to the AI model again. This time, the AI's responsibility is to convert the raw result into a clear, natural-language response that the user can easily understand.
+   
+   For example, instead of displaying only:
+   `11-12-2026 11:23:00`
+   
+   The AI generates:
+   **"The current time is 11-12-2026 11:23:00."**
+7. **Closing the connection:**
+   After displaying the final response, `agent.py` asks `mcp_client.py` to disconnect from `server.py`. The connection is closed cleanly, and the associated resources are released.
