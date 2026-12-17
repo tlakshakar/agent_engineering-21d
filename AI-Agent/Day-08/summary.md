@@ -72,3 +72,6 @@ Planner
    v
 Answer
 ```
+
+# Problem -
+Agent is unable to do multi action.
