@@ -47,6 +47,7 @@ For example, imagine your company has:
 - 100 business requirement documents.
 - 50 user-flow documents.
 - Thousands of Jira tickets.
+
 You want AI to answer questions using this information.
 
 RAG helps solve this problem.

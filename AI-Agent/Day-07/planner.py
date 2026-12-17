@@ -18,8 +18,6 @@ from openai import OpenAI
 
 # These are required to contact to Ollama LLM
 
-
-
 load_dotenv()
 
 client = OpenAI(

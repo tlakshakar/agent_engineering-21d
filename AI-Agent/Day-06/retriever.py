@@ -19,8 +19,6 @@ from pathlib import Path
 def load_document(folder_name="KNOWLEDGE"):
     documents = {}    # Get an empty dictionary where each key will be a file_name and it's value should be file data
     
-    # folder = Path("Day-06/KNOWLEDGE")  # Get the folder name
-    
     # __file__ means this current Python file (retriever.py).
     # .resolve() turns its path into the full, exact path on your computer (like C:\Tanuj\AI Agent Engineering\AI-Agent\Day-06\retriever.py).
     # .parent steps up one level to get the folder containing this script (C:\Tanuj\AI Agent Engineering\AI-Agent\Day-06).
@@ -46,7 +44,10 @@ def load_document(folder_name="KNOWLEDGE"):
 
 
 
-# The purpose of this retrieve() method is to search for relevant information from the available documents based on the user's question and return the matching document.
+# The purpose of this retrieve() method is to search for relevant information 
+# from the available documents stored at folder based on the user's question and 
+# return the matching document.
+# 
 # Checks exact text matching. Cannot understand similar sentences.
 # No embeddings. No vector database.
 # 

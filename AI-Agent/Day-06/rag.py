@@ -21,6 +21,8 @@ def create_embedding(content):
         ).data[0].embedding
     return embedding
 
+# ### DOCUMENT EMBEDDINGS ############################################################################################
+
 # Read/load all documents and get dictionary of document having filename as key and file content as value
 documents = load_document()
                             # {
@@ -45,6 +47,8 @@ for filename, filecontent in documents.items():
 # print("Embedded files:", (document_embeddings))
 # print("Embedded files:", list(document_embeddings.keys()))
 
+# ####################################################################################################################
+
 print("=" * 40)
 print("      My AI Assistant")
 print("=" * 40)
@@ -58,8 +62,12 @@ while True:
         print("\nAI : Goodbye! Have a great day.")
         break;
 
+    # ### USER INPUT EMBEDDINGS ####################
+    
     # create user_input embedding
     question_embedding = create_embedding(user_input)
+    
+    # ###############################################
     
     best_score = -1
     best_document = None

@@ -20,6 +20,14 @@ Normally, if we add new tools over time, we have to keep writing `if / else` rul
 
 ## How Your 3-Code Files Work Together
 
+In simple words, imagine:
+- MCP Server (server.py): A place where tools are available.
+- MCP Client: A program that wants to use those tools.
+- connect(): Establishes communication.
+- discover_tools(): Finds out which tools are available.
+- execute_tool(): Executes a selected tool.
+- disconnect(): Closes the connection.
+
 - `server.py` **(Tool Box)**: Holds the actual functions/logic that do real work—telling the current date and time, rolling a six-sided dice, and making a random password. It waits for requests to run one of these tools and sends back the result.
 - `mcp_client.py` **(The Messenger)**: Connects to `server.py`, asks "**What tools do you have?**", tells the server which tool to run, and brings the result back. It doesn't think or chat with the user—it just carries messages back and forth cleanly.
 - `agent.py` **(The Coordinator)**: Runs the main conversation. It takes what you type, asks your local AI model (Ollama) to pick the best tool, tells the messenger to run it, and then asks the AI model to turn the raw answer into a normal, friendly sentence.

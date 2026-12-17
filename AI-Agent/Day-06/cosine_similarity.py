@@ -15,14 +15,14 @@ def cosine_similarity(question_embedding, document_embedding):
         raise ValueError("Embedding dimensions must match")
     
     # Calculate vector magnitudes because cosine similarity should compare the direction of two vectors, not how large their numerical values are
-    norm1 = np.linalg.norm(v1)
-    norm2 = np.linalg.norm(v2)
+    norm1 = np.linalg.norm(v1) # Magnitude 1
+    norm2 = np.linalg.norm(v2) # Magnitude 2
     
     # Prevent division by zero
     if norm1 == 0 or norm2 == 0:
         raise ValueError("Zero vectors cannot be compared")
     
-    # Calculate cosine similarity - product of 2 vectors (n1 x n2)/(norm1 * nomr2)
+    # Calculate cosine similarity - product of 2 vectors (v1 x v2)/(norm1 * nomr2)
     similarity = np.dot(v1, v2) / (norm1 * norm2)
 
     return similarity
@@ -30,13 +30,28 @@ def cosine_similarity(question_embedding, document_embedding):
 
 # Why is this useful in RAG?
 # --------------------------
-# Suppose you have:
+# Suppose we have:
 # - User question: "How can I reset my password?"
+# 
+# Your knowledge base contains thousands of documents. How does the AI know which document contains information relevant to this question?
+# This is where Embeddings and Cosine Similarity come into the picture.
+# 
 # - Document 1: "Steps to reset your password."
 # - Document 2: "How to configure application settings."
+# - Document 3:	"How to change your login credentials"
 # The embedding model converts these texts into vectors.
+# 
+# The user's question is also converted into a vector.
 
-# Cosine similarity compares the directions of the question vector and document vectors. Dividing by their magnitudes ensures that the comparison isn't simply influenced by the size of the vector values.
+# Now we have 4 vectors:
+# - Question vector
+# - Document 1 vector
+# - Document 2 vector
+# - Document 3 vector
+# Our goal is to identify which document vectors are closest in meaning to the question vector.
+
+# Cosine similarity compares the directions of the question vector and document vectors. 
+# Dividing by their magnitudes ensures that the comparison isn't simply influenced by the size of the vector values.
 
 
 # How will you use this in your RAG project?
@@ -52,4 +67,5 @@ def cosine_similarity(question_embedding, document_embedding):
 #   5. Select the most relevant documents.
 #   6. Send the retrieved content to the LLM.
 # 
-# The important improvement is that you should not compare just one document. You should compare the question against all relevant document embeddings.
+# The important improvement is that we should not compare just one document. 
+# We should compare the question against all relevant document embeddings.

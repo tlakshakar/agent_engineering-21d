@@ -51,22 +51,34 @@ while True:
     
     # Call Planner - Take the user request and return the tool name required to answer the user's request
     tool = choose_tool(user_input)
+    print(f"\tPlanner gave me {tool} as a tool name")
+    print(f"\tRunning tool - {tool}")
     
     if tool == "get_current_time":
-
+        
+        # User Input: Tell me the current time
+        # User Input: What time is it right now?
+        
         result = get_current_time()
 
     elif tool == "roll_dice":
+        
+        # User Input: Generate a random dice number
+        # User Input: Roll a dice for me
 
         result = roll_dice()
 
     elif tool == "generate_password":
+        
+        # User Input: Generate a strong password for me.
+        # User Input: Create a random 6-character password
 
         result = generate_password()
     
     elif tool == "read_text_file":
         
         # User Input: Summarize meeting_notes.txt in 3 bullet points
+        # User Input: Read requirements.txt and explain the key points.
         
         result = read_text_file(user_input.strip())        
         
@@ -74,6 +86,8 @@ while True:
         
         # User Input: What is 10  minus 20
         # User Input: What is 10 divide by 20000000
+        # User Input: Calculate 25 multiplied by 4.
+        # User Input: What is 500 plus 250?
                 
         # Ask LLM to extract numbers and operation needed for tool => calculator
         resp=client.chat.completions.create(
@@ -96,9 +110,7 @@ while True:
         
         if resp.choices[0].message.content is not None:
             raw = resp.choices[0].message.content.strip()
-            
             parts = list(raw.split("|")) # Convert array to List
-            
             result = calculator(float(parts[0]), float(parts[1]), parts[2])
         else:
             result = f"Error: Unexpected format '{resp.choices[0].message.content}'."

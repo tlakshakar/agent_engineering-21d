@@ -1,4 +1,22 @@
-# Purpose of this - How text/user_input question is converted into numerical embeddings, how embeddings are compared, and how cosine similarity helps identify how semantically similar two sentences are.
+# The overall purpose of this Python code is to understand how an Embedding Model converts text into numerical vectors and 
+# how Cosine Similarity compares those vectors to identify semantically similar sentences.
+# It is essentially a basic implementation of the Semantic Search foundation used in RAG (Retrieval-Augmented Generation).
+
+# Imagine we have 4 sentences:
+# 1. Python is a programming language.
+# 2. Python is used for Software Development.
+# 3. Python is widely used for Artificial Intelligence, Machine Learning, Data Science.
+# 4. MySQL is a DB.
+# 
+# We want to identify:
+# - Which sentences are related to each other?
+# - Which sentences have similar meanings?
+# - Which sentences are completely different?
+
+# Purpose of this - 
+#   How text/user_input question is converted into numerical embeddings, 
+#   How embeddings are compared, and 
+#   How cosine similarity helps identify how semantically similar two sentences are.
 
 import os
 from openai import OpenAI
@@ -14,22 +32,22 @@ client = OpenAI(
 
 # We are not talking to AI model, instead, we are talking to embedding model
 response1 = client.embeddings.create(
-    model="nomic-embed-text",
+    model="nomic-embed-text",        # Converts each sentence into a numerical vector.
     input="Python is a programming language"
 )
 
 response2 = client.embeddings.create(
-    model="nomic-embed-text",
+    model="nomic-embed-text",        # Converts each sentence into a numerical vector.
     input="Python is used for Sofftware Development"
 )
 
 response3 = client.embeddings.create(
-    model="nomic-embed-text",
+    model="nomic-embed-text",        # Converts each sentence into a numerical vector.
     input="Python is widely used for Artificial Intelligence, Machine Learning, Data Science,"
 )
 
 response4 = client.embeddings.create(
-    model="nomic-embed-text",
+    model="nomic-embed-text",        # Converts each sentence into a numerical vector.
     input="MySQL is a DB"
 )
 
@@ -84,6 +102,7 @@ lists = {
 
 reference_list = lists["embedding1"]  # embedding1
 
+# Comparing multiple lists stored inside a dictionary to check whether they contain exactly the same elements as a reference list
 # lists[1:]  # [embedding2, embedding3, embedding4]
 # start=2 => This tells enumerate() to start numbering from 2 instead of 0 means start counting from 2
 # list(lists.items()) => This means we are converting dictionary to list

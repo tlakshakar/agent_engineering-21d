@@ -1,6 +1,12 @@
 from fastmcp import Client  # Import the async Client class from fastmcp to talk to an MCP server.
 from pathlib import Path    # Import Path to represent file paths cleanly across operating systems.
 
+# Function           | Responsibility             | Meaning
+# ------------------ | -------------------------- | ----------------------------
+# connect()          | Establish connection       | Connect to MCP Server
+# disconnect()       | Close connection           | Disconnect from MCP Server
+# discover_tools()   | Retrieve tool definitions  | Find available tools
+# execute_tool()     | Execute a server tool      | Run the selected tool
 
 async def connect():  # Define an async function to open a connection to the MCP server.
     """Connect to the MCP Server."""
