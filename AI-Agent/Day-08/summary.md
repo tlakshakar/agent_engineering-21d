@@ -57,3 +57,18 @@ Suppose you run `agent.py` and enter the following question:
    **"The current time is 11-12-2026 11:23:00."**
 7. **Closing the connection:**
    After displaying the final response, `agent.py` asks `mcp_client.py` to disconnect from `server.py`. The connection is closed cleanly, and the associated resources are released.
+
+
+# **Day 08**
+```
+User Input
+   |
+   v
+Planner
+   |
+   v
+1 Action    --> Planner chooses exactly 1 action/tool
+   |
+   v
+Answer
+```

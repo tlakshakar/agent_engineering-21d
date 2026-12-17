@@ -14,3 +14,29 @@
 **Day 7** — Planner Implementation whose job is to decide from list of all available tools which TOOL I should use based on user's question/request
 
 **Day 8** — Move all tools from local machine to MCP Server
+
+**Day 9** — 
+
+**Day 10** — 
+
+**Day 11** — 
+
+**Day 12** — 
+
+**Day 13** — 
+
+**Day 14** — 
+
+**Day 15** — 
+
+**Day 16** — 
+
+**Day 17** — 
+
+**Day 18** — 
+
+**Day 19** — 
+
+**Day 20** — 
+
+**Day 21** — 
