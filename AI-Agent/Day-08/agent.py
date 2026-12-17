@@ -99,6 +99,11 @@ def planner(user_request, tools) -> (dict | None):
                 1. Select the best tool.
                 2. Reply ONLY with the tool name.
                 3. Do not explain.
+                4. Use the exact argument names defined by the tool.
+                5. Provide argument values using the correct data types.
+                6. If the tool requires no arguments, return an empty dictionary.
+                7. Do not invent argument names or values.
+                8. If required information is missing, ask the user for clarification.
 
                 User Request
 
@@ -109,9 +114,7 @@ def planner(user_request, tools) -> (dict | None):
 
                 {{
                     "tool_name": "selected_tool_name",
-                    "arguments": {{
-                        "argument_name": "argument_value"
-                    }}
+                    "arguments": {{ }}
                 }}
 
                 If the selected tool does not require arguments, return an empty

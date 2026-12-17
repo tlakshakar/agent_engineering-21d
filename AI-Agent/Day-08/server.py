@@ -58,6 +58,21 @@ def current_time():
     ) 
 
 
+@mcp.tool()
+def check_even_number(number:int):
+    """
+    Check whether a given number is even or odd.
+    
+    Args:
+        number: The integer to check
+    Return:
+        A message indicating whether the number is even or odd.
+    """
+    
+    if number % 2 == 0:
+        return f"{number} is an even number."
+    else:
+        return f"{number} is an odd number."
 
 
 @mcp.tool()  # Register roll_dice below as an MCP tool.
