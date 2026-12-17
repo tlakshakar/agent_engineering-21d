@@ -172,7 +172,8 @@ def generate_response(user_request, tool_result):
         model=(str)(os.getenv("MODEL")),
         messages=[
             {
-                "role": "user",
+                # Defines how the Response Generator Agent should behave.
+                "role": "system", # Because here I am defining how the AI must behave when generating the final response.
                 "content": prompt
             }
         ]
@@ -181,6 +182,7 @@ def generate_response(user_request, tool_result):
     return response.choices[0].message.content
 
 # Step-by-Step: What Happens When the User Asks "What is the current time?"
+# 
 # Connect & Discover: 
 #       main() calls connect() to open the connection to server.py, then 
 #       calls discover_tools and return the list of tools received from the MCP Server - (current_time, roll_dice, generate_password).
