@@ -77,7 +77,7 @@ def planner(user_request, tools) -> (dict | None):
     tool_descriptions = build_tool_descriptions(tools)
     # print(tool_descriptions)
 
-    ###Then create a prompt by combining user input and Tool Description.  and Give this prompt to Ollama. ###
+    ### Then create a prompt by combining user input and Tool Description and Give this prompt to Ollama. ###
 
     prompt = f"""
                 You are an AI Planner.
@@ -305,7 +305,7 @@ async def main():
         print()
         print(final_answer)
     else:
-                print("Planner could not identify a suitable tool.")
+        print("Planner could not identify a suitable tool.")
     
 
     await disconnect(client)
