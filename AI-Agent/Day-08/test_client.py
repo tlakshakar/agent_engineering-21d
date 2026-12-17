@@ -1,7 +1,8 @@
 import asyncio
 from mcp_client import *
 
-# Purpose of this is just to check whether we are able to connect with MCP server or not and server is responding us back the results
+# Purpose of this is just to check whether we are able to connect with MCP server or not and 
+# server is responding us back the results
 
 async def main():
 
