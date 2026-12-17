@@ -170,10 +170,7 @@ async def main():
     #                       Give this prompt to Ollama. ###
 
     user_request = input("User : ")
-    tool_name = planner(
-        user_request,
-        tools
-    )
+    tool_name = planner(user_request, tools)
 
     print("\nPlanner Selected:", tool_name)
 
