@@ -226,6 +226,60 @@ async def main():
     #                       Create Tool Descriptions for each tool. 
     #                       Then, create a prompt by combining user input and Tool Description and 
     #                       Give this prompt to Ollama. ###
+    
+    # ================================================================
+    # MCP AGENT - SAMPLE USER REQUESTS FOR TESTING
+    # ================================================================
+
+    # 1. FILE READING TOOL (read_File)
+    # ------------------------------------------------
+    # Read notes.txt
+    # Read shopping_list.txt
+    # Show me the contents of notes.txt
+
+
+    # 2. CALCULATOR TOOL (calculate)
+    # ------------------------------------------------
+    # What is 10 plus 20?
+    # Calculate 100 minus 25.
+    # What is 15 multiplied by 5?
+    # Divide 100 by 10.
+    # What is 50 * 20?
+
+
+    # 3. CURRENT DATE AND TIME TOOL (current_time)
+    # ------------------------------------------------
+    # Tell me the current date and time.
+    # What time is it right now?
+    # Show me today's date and current time.
+
+
+    # 4. EVEN OR ODD TOOL (check_even_number)
+    # ------------------------------------------------
+    # Check whether 10 is even or odd.
+    # Is 25 an even number?
+    # Tell me whether 100 is even or odd.
+    # Check the number 37.
+
+
+    # 5. DICE ROLL TOOL (roll_dice)
+    # ------------------------------------------------
+    # Roll a dice.
+    # Can you roll a six-sided dice?
+    # Generate a random dice number.
+
+
+    # 6. PASSWORD GENERATION TOOL (generate_password)
+    # ------------------------------------------------
+    # Generate a password.
+    # Generate a password of 16 characters.
+    # Create a secure password of 20 characters.
+    # Generate a random password of 8 characters.
+
+
+    # ================================================================
+    # END OF SAMPLE USER REQUESTS
+    # ================================================================
 
     user_request = input("User : ")
     tool_selection = planner(user_request, tools)
