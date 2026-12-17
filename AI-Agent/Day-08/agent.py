@@ -9,7 +9,7 @@
 
 
 import asyncio
-
+import json
 from mcp_client import (
     connect,
     disconnect,
@@ -46,7 +46,7 @@ def build_tool_descriptions(tools):
     return descriptions
 
 # The planner acts as a tool router / decision-maker, not a general chat assistant and not the tool executor.
-def planner(user_request, tools):
+def planner(user_request, tools) -> (dict | None):
 
     tool_descriptions = build_tool_descriptions(tools)
 
@@ -54,6 +54,14 @@ def planner(user_request, tools):
 
     prompt = f"""
                 You are an AI Planner.
+                Your responsibility is to select the most appropriate
+                tool based on the user's request.
+
+                Instructions:
+                1. Select the best tool from the available tools.
+                2. Reply ONLY with the exact tool name.
+                3. Do not explain your selection.
+                4. Do not execute the tool yourself.
 
                 Available Tools
 
@@ -68,6 +76,26 @@ def planner(user_request, tools):
                 User Request
 
                 {user_request}
+                
+                Response Instructions:
+                Return ONLY valid JSON in the following format:
+
+                {{
+                    "tool_name": "selected_tool_name",
+                    "arguments": {{
+                        "argument_name": "argument_value"
+                    }}
+                }}
+
+                If the selected tool does not require arguments, return an empty
+                arguments object.
+
+                If no suitable tool is available, return:
+
+                {{
+                    "tool_name": null,
+                    "arguments": {{}}
+                }}
             """
     # Give this prompt to ollama
     response = client.chat.completions.create (
@@ -83,7 +111,7 @@ def planner(user_request, tools):
     # Ollama returns the tool name
     tool_name = response.choices[0].message.content
     if tool_name:
-        return tool_name.strip()
+        return json.loads(tool_name.strip())
     else:
         return None
 
@@ -170,20 +198,28 @@ async def main():
     #                       Give this prompt to Ollama. ###
 
     user_request = input("User : ")
-    tool_name = planner(user_request, tools)
+    tool_selection = planner(user_request, tools)
 
-    print("\nPlanner Selected:", tool_name)
+    if tool_selection:
+        tool_name = tool_selection["tool_name"]
+        arguments = tool_selection["arguments"]
 
+        print("\nPlanner Selected:", tool_name)
+        print("Arguments:", arguments)
+    
     ############### Step 5. Execute the selected tool. ###################################################################################################
     
-    tool_result = await execute_tool(client, tool_name)
+        tool_result = await execute_tool(client, tool_name, arguments)
     
     ############### Step 6. Generate a natural language response. ########################################################################################
 
-    final_answer = generate_response(user_request, tool_result)
+        final_answer = generate_response(user_request, tool_result)
 
-    print()
-    print(final_answer)
+        print()
+        print(final_answer)
+    else:
+                print("Planner could not identify a suitable tool.")
+    
 
     await disconnect(client)
 
