@@ -23,7 +23,7 @@ async def connect():  # Define an async function to open a connection to the MCP
 async def disconnect(client):  # Define an async function to close an existing MCP client connection.
     """
     Close the MCP connection.
-    """  # Docstring describing what disconnect() does.
+    """
 
     await client.__aexit__(  # Exit the async context to shut down the session and clean up resources.
         None,  # Pass None for exception type (indicates normal exit without an unhandled exception).
@@ -32,11 +32,10 @@ async def disconnect(client):  # Define an async function to close an existing M
     )  # End of __aexit__ call.
 
 
-# helper program  # Section comment marking helper functions for interacting with server tools.
 async def discover_tools(client):  # Define an async function to query available tools from the server.
     """
     Retrieve all tools from the server.
-    """  # Docstring describing what discover_tools() does.
+    """
 
     tools = await client.list_tools()  # Request and await the catalog of tools registered on the MCP server.
 
@@ -47,10 +46,10 @@ async def execute_tool(  # Define an async function to call a specific tool on t
     client,              # Positional/keyword arg: the connected fastmcp Client instance.
     tool_name,           # Positional/keyword arg: exact name of the server tool to run.
     arguments=None       # Optional arg: dictionary of tool input parameters, defaulting to None.
-):  # End of execute_tool function signature.
+):  
     """
     Execute a tool.
-    """  # Docstring describing what execute_tool() does.
+    """
 
     if arguments is None:  # Check if the caller omitted tool arguments.
 

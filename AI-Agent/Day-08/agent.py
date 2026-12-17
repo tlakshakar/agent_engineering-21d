@@ -74,7 +74,7 @@ def planner(user_request, tools):
         model=(str)(os.getenv("MODEL")),
         messages=[
             {
-                "role": "user",
+                "role": "system",
                 "content": prompt
             }
         ]
@@ -165,7 +165,8 @@ async def main():
     print() 
 
     ############### Step 3,4 : Planner: Take the User Input (Question). #################################################################################
-    #                       Create Tool Descriptions for each tool. Then create a prompt by combining user input and Tool Description and 
+    #                       Create Tool Descriptions for each tool. 
+    #                       Then, create a prompt by combining user input and Tool Description and 
     #                       Give this prompt to Ollama. ###
 
     user_request = input("User : ")
