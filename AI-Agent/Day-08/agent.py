@@ -127,6 +127,7 @@ def planner(user_request, tools) -> (dict | None):
                     "arguments": {{}}
                 }}
             """
+    
     # Give this prompt to ollama
     response = client.chat.completions.create (
         model=(str)(os.getenv("MODEL")),
