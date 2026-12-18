@@ -170,6 +170,8 @@ def planner(state, tools):
             }
         ]
     )
+    
+    print(f"Planner Output: {response.choices[0].message.content}") # For example, Planner Output: generate_password
 
     # Return the selected action to loop.py.
     # 'loop.py' will decide whether to execute the tool or finish.

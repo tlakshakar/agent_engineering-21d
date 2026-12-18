@@ -243,7 +243,7 @@ if __name__ == "__main__":
 # ========
 # (.venv) PS C:\Tanuj\AI Agent Engineering\AI-Agent\Day-09\agent> python runner.py
 # Connected to MCP Server.
-
+# 
 # Available Tools
 # ----------------
 # read_File
@@ -254,11 +254,52 @@ if __name__ == "__main__":
 # generate_password
 # 
 # User : Generate a password for me and tell me the current time
+# State: {
+#           'user_request': 'Generate a password for me and tell me the current time', 
+#           'current_step': 0, 
+#           'max_steps': 5, 
+#           'actions': [], 
+#           'observations': [], 
+#           'finished': False, 
+#           'final_answer': ''
+#        }
+# Planner Output: generate_password
 # Planner Selected: generate_password
+# Executing tool: generate_password
+# Recording the generate_password action that was just executed to state
+# Storing the result/Observation returned by the Executor
+# State: {
+#           'user_request': 'Generate a password for me and tell me the current time', 
+#           'current_step': 1, 
+#           'max_steps': 5, 
+#           'actions': ['generate_password'], 
+#           'observations': [
+#                               {'step': 0, 'action': 'generate_password', 'observation': 'GS:rzf%cbY?+'}
+#                           ], 
+#           'finished': False, 
+#           'final_answer': ''
+#        }
+# Planner Output: current_time
 # Planner Selected: current_time
+# Executing tool: current_time
+# Recording the current_time action that was just executed to state
+# Storing the result/Observation returned by the Executor
+# State: {
+#           'user_request': 'Generate a password for me and tell me the current time', 
+#           'current_step': 2, 
+#           'max_steps': 5, 
+#           'actions': ['generate_password', 'current_time'], 
+#           'observations': [
+#                               {'step': 0, 'action': 'generate_password', 'observation': 'GS:rzf%cbY?+'}, 
+#                               {'step': 1, 'action': 'current_time',      'observation': '18-12-2026 18:51:47'}
+#                           ], 
+#           'finished': False, 
+#           'final_answer': ''
+#        }
+# Planner Output: FINISH
 # Planner Selected: FINISH
 # 
 # Final Answer:
-# Here's the password and the current time:  
-# **Password:** Gsx_uu8:&q"A  
-# **Time:** 17-12-2026 20:29:21
+# Here's your password: **GS:rzf%cbY?+**  
+# The current time is **18-12-2026 18:51:47**. Let me know if you need further assistance!
+# (.venv) PS C:\Tanuj\AI Agent Engineering\AI-Agent\Day-09\agent>

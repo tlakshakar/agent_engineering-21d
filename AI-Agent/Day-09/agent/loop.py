@@ -95,7 +95,6 @@ async def run_agent_loop(
 
     state = create_state(user_request, 5)
     
-    
     # --------------------------------------------------------------------------
     # STEP 2: START THE AGENT EXECUTION LOOP
     # --------------------------------------------------------------------------
@@ -113,7 +112,7 @@ async def run_agent_loop(
     # While can_continue: "This is the heart of our agent.“
 
     while can_continue(state):
-    
+        print(f"State: {state}")
     
         # ----------------------------------------------------------------------
         # STEP 3: PLANNING - DECIDE WHAT TO DO NEXT
@@ -208,7 +207,7 @@ async def run_agent_loop(
         #
         # This allows the Planner to know what has already been performed
         # in subsequent iterations
-
+        print(f"Recording the {action} action that was just executed to state")
         add_action(
             state,
             action
@@ -223,17 +222,17 @@ async def run_agent_loop(
         #
         # Example:
         # Action:
-        # call_login_api
+        # Call generate_password
         #
         # Observation:
-        # Login API returned HTTP 200.
+        # generate_password returned FsE6o\\I$RO"z.
         #
         # This information becomes available to the Planner
         # during the next iteration.
         #
         # The Planner can use this result to decide what to do next.
 
-
+        print("Storing the result/Observation returned by the Executor")
         record_observation(
             state,
             action,

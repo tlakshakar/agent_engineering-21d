@@ -6,8 +6,15 @@
 2. `runner.py` uses `mcp_client.py` to connect to `server.py`, the toolbox.
 3. It asks the server which tools it has and gets the list: `read_File`, `calculate`, `current_time`, `check_even_number`, `roll_dice` and `generate_password`.
 4. Only now does it ask you for your question, for example "Generate a password and tell me the time".
-5. `runner.py` passes your question, the tool list and the client connection to `loop.py`.
-6. `loop.py` opens a blank notebook with `state.py`. The notebook has your request, an empty list of actions, an empty list of results, step 0 and no final answer.
+5. `runner.py` passes your question, the tool list and the client connection to `loop.py` where agent loop starts until goal is achieved.
+6. `loop.py` opens a blank notebook with `state.py`. The notebook has your request, an empty list of actions, an empty list of results, step 0 and no final answer. Basically it is like note down current state which contains:
+    - user_request
+    - current count of execution
+    - action                                    - Stores the list of actions already performed by the agent
+    - observations/results in the formm of list - Stores the observations/results returned after executing each action.
+    - max_iteration/termination step            - at what step weh should terminate
+    - Is the action finished?
+    - final response/result
 
 ## Part 2: The loop (repeats)
 
