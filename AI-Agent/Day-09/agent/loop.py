@@ -232,7 +232,7 @@ async def run_agent_loop(
         #
         # The Planner can use this result to decide what to do next.
 
-        print("Storing the result/Observation returned by the Executor")
+        print("Storing the result/Observation returned by the Executor\n")
         record_observation(
             state,
             action,
