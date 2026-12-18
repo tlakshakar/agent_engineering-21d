@@ -86,23 +86,13 @@ def add_action(state: dict[str, Any], action: list[Any]):
 # Action: Get current time
 # Observation: Current time is 7:19 PM IST
 
-def record_observation(state: dict[str, Any], action: list[Any], observation: list[dict[str, Any]]):
+def record_observation(state: dict[str, Any], action: list[Any], observation: str):
 
     state["observations"].append(
         {
-            # Records the current iteration number.
-
-            "step": state["current_step"],
-
-            # Records which action was executed.
-            # Example: "Generate a secure password"
-
-            "action": action,
-
-            # Records the result returned by the action.
-            # Example: "Password generated successfully"
-
-            "observation": observation
+            "step": state["current_step"],  # Records the current iteration number.
+            "action": action,               # Records which action was executed. Example: "Generate a secure password"
+            "observation": observation      # Records the result returned by the action. Example: "hlE]g*KgljeT}3i9"
         }
     )
 

@@ -71,8 +71,8 @@ def build_tool_descriptions(tools: list[Any]):
     # annotations=None, 
     # meta={'fastmcp': {'tags': []}})]
     
-    print(f"\nBuilding tool description =>")
-    print(f"{tools}\n")
+    # print(f"\nBuilding tool description =>")
+    # print(f"{tools}\n")
 
     # Iterate through every tool discovered from the MCP server.
     for tool in tools:
@@ -133,6 +133,7 @@ def planner(state: dict[str, Any], tools: list[Any]) -> dict[str, Any]:
     # get_event     -> Retrieves event details.
     #
     # Actual tools depend on your MCP server.
+    
     tool_descriptions = build_tool_descriptions(tools)
 
     # --------------------------------------------------------------------------
