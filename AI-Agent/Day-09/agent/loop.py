@@ -93,7 +93,7 @@ async def run_agent_loop(
     #
     # The state is initialized with this request and empty execution history.
 
-    state = create_state(user_request, 7)
+    state = create_state(user_request, 10)
     
     # --------------------------------------------------------------------------
     # STEP 2: START THE AGENT EXECUTION LOOP
