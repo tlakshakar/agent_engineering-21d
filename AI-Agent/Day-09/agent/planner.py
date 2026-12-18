@@ -58,6 +58,7 @@ client = OpenAI(
 def build_tool_descriptions(tools: list[Any]):
 
     descriptions = ""
+    print(f"\nBuilding tool description form: {tools}\n")
 
     # Iterate through every tool discovered from the MCP server.
     for tool in tools:
