@@ -123,7 +123,7 @@ def format_answer(state):
             - Include every result from the observations to address the corresponding part of the user's request.
             - Keep exact values accurate.
             - If a part of the request has no valid tool observation because the tool was unavailable, answer that part directly if you can rather than leaving a gap or mentioning tool failures.
-
+            
             Do not mention internal planning.
             Do not mention state.
             Do not mention tools.
