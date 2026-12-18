@@ -15,7 +15,7 @@
 from typing import Any
 
 def create_state(user_request, max_steps=5):
-
+    print("Creating the state for an AI Agent like a notebook to notedown information about execution progress")
     return {
         # Stores the original request received from the user.
         # Example: "Generate a password and tell me the current time."
