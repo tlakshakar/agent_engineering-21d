@@ -29,7 +29,7 @@ async def disconnect(client):  # Define an async function to close an existing M
         None,  # Pass None for exception type (indicates normal exit without an unhandled exception).
         None,  # Pass None for exception instance/value.
         None   # Pass None for traceback.
-    )  # End of __aexit__ call.
+    )
 
 
 async def discover_tools(client):  # Define an async function to query available tools from the server.
@@ -58,6 +58,6 @@ async def execute_tool(  # Define an async function to call a specific tool on t
     result = await client.call_tool(  # Invoke the tool remotely/via transport and await its execution result.
         tool_name,  # Pass the target tool name as the first argument to call_tool.
         arguments   # Pass the tool arguments dictionary as the second argument.
-    )  # End of call_tool call.
+    )
 
     return result  # Return the result object returned by the MCP server.
