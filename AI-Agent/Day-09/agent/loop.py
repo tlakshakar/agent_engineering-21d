@@ -152,7 +152,7 @@ async def run_agent_loop(
         # In this case, there is no need to execute another tool.
 
 
-        if action.get("action") == "FINISH" or not action.get("tool_name"):
+        if action.get("action") == "FINISH":
 
             # Generate the final response using the accumulated information.
             #
@@ -172,6 +172,8 @@ async def run_agent_loop(
 
             break
 
+        if not action.get("tool_name") or action.get("tool_name") is None:
+            break
         
         # ----------------------------------------------------------------------
         # STEP 5: EXECUTION - PERFORM THE SELECTED ACTION

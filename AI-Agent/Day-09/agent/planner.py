@@ -70,7 +70,9 @@ def build_tool_descriptions(tools: list[Any]):
     # icons=None, 
     # annotations=None, 
     # meta={'fastmcp': {'tags': []}})]
-    print(f"\nBuilding tool description form: {tools}\n")
+    
+    print(f"\nBuilding tool description from:")
+    print(f"{tools}\n")
 
     # Iterate through every tool discovered from the MCP server.
     for tool in tools:

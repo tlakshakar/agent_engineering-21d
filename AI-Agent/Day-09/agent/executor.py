@@ -5,6 +5,10 @@ async def execute_action(action: dict[str, Any], client):
     print(f"Executing tool: {action}")
     tool_name = action.get("tool_name")
     arguments = action.get("arguments") or {}
+    
+    if not tool_name:
+        return "Error: No tool_name provided in action."
+    
     result = await execute_tool(
         client,
         tool_name,
