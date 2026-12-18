@@ -89,7 +89,7 @@ async def run_agent_loop(
     # - Final answer
     #
     # Example:
-    # User request = "Check EventHub login functionality"
+    # User request = "Generate password and tell me current time"
     #
     # The state is initialized with this request and empty execution history.
 
@@ -130,7 +130,7 @@ async def run_agent_loop(
         # Based on this information, it decides the next action.
         #
         # Example:
-        # User request: "Check EventHub login functionality"
+        # User request = "Generate password and tell me current time"
         #
         # Planner might select:
         # "call_login_api"
@@ -203,7 +203,7 @@ async def run_agent_loop(
         #
         # Example:
         # state["actions"] = [
-        #     "call_login_api"
+        #     "generate_password"
         # ]
         #
         # This allows the Planner to know what has already been performed

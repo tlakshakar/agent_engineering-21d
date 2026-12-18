@@ -117,7 +117,3 @@ sequenceDiagram
    * **Remember (`state.py`):** Saves the action and observation into the notebook and bumps `current_step` up by `1`.
 4. **Wrapping Up (`runner.py`):** Once `FINISH` is chosen (or steps run out), `format_answer` turns the raw observations into a polite, natural answer without talking about internal steps or tools, prints it out, and cleanly closes the connection to the server.
 
-![Agent_Flowchart](/assets/agent_flowchart.png)
-![Overview](/assets/agent_overview.png)
-![Diagram](/assets/agent_sequence_diagram1.png)
-![agent_sequence_diagram](/assets/agent_sequence_diagram.png)
