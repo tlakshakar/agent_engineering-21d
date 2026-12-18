@@ -12,6 +12,8 @@
 # - It does not decide which tool to call.
 # - It only maintains the agent's execution state, actions, observations and completion status.
 
+from typing import Any
+
 def create_state(user_request, max_steps=5):
 
     return {
@@ -65,7 +67,7 @@ def create_state(user_request, max_steps=5):
 # First action  = "Generate a secure password"
 # Second action = "Get current time"
 
-def add_action(state, action):
+def add_action(state: dict[str, Any], action: Any):
 
     state["actions"].append(action)
 
@@ -84,7 +86,7 @@ def add_action(state, action):
 # Action: Get current time
 # Observation: Current time is 7:19 PM IST
 
-def record_observation(state, action, observation):
+def record_observation(state: dict[str, Any], action: list[Any], observation: list[dict[str, Any]]):
 
     state["observations"].append(
         {
@@ -115,7 +117,7 @@ def record_observation(state, action, observation):
 # After retrieving the current time:
 # current_step = 2
 
-def next_step(state):
+def next_step(state: dict[str, Any]):
 
     state["current_step"] += 1
 
@@ -135,7 +137,7 @@ def next_step(state):
 # If both activities are completed and finished = True,
 # the agent should stop execution.
 
-def can_continue(state):
+def can_continue(state: dict[str, Any]):
 
     return (
         not state["finished"]
@@ -156,7 +158,7 @@ def can_continue(state):
 #
 # Once finished becomes True, can_continue() returns False.
 
-def finish(state, answer):
+def finish(state: dict[str, Any], answer: str):
 
     state["final_answer"] = answer
     state["finished"] = True

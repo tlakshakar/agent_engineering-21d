@@ -42,7 +42,7 @@
 
 # ================================================================================
 
-
+from typing import Any
 from openai import OpenAI
 from dotenv import load_dotenv
 import os
@@ -55,7 +55,7 @@ client = OpenAI(
 )
 
 
-def build_tool_descriptions(tools):
+def build_tool_descriptions(tools: list[Any]):
 
     descriptions = ""
 
@@ -86,7 +86,7 @@ def build_tool_descriptions(tools):
     return descriptions
 
 # Planner keep on going to LLM because of loop which is a problem but for current project this will work
-def planner(state, tools):
+def planner(state: dict[str, Any], tools: list[Any]):
 
     # --------------------------------------------------------------------------
     # STEP : PREPARE AVAILABLE TOOL INFORMATION
