@@ -31,7 +31,7 @@ In the Day 9 architecture, the planner operates with a **myopic next-step focus*
 
 ---
 
-## 3. Real Issues Observed in Recent Test Runs
+## 3. Real Issues Observed in Day-09 Test Runs
 These limitations showed up directly in the multi-tool test runs:
 
 * **Skipped sub-tasks on long prompts:** When asked to perform 6 tasks at once, the planner moved through them without a structured plan and once skipped `roll_dice` before returning `FINISH`.
