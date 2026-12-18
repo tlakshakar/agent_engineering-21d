@@ -1,12 +1,68 @@
+# ================================================================================
+# FILE NAME: loop.py
+
+# PURPOSE:
+# --------
+# This file implements the main execution loop of the AI Agent.
+
+# It manages the complete Agentic Workflow:
+
+#     Planning -> Execution -> Observation -> State Update -> Repeat
+
+# The loop continues until:
+# 1. The Planner decides that the task is completed (FINISH).
+# 2. The maximum allowed execution steps are reached.
+# 3. The can_continue() function determines that execution must stop.
+
+# RESPONSIBILITY:
+# ---------------
+# This file acts as the ORCHESTRATOR of the Agent.
+
+# It does not independently decide how to perform an action.
+# It delegates responsibilities to other components:
+
+# - state.py       -> Maintains the agent's execution state.
+# - planner.py     -> Decides the next action.
+# - executor.py    -> Executes the selected action.
+# - main.py        -> Provides the initial request and required components.
+
+# INPUT:
+# ------
+# - user_request  : Request entered by the user.
+# - planner       : Function that decides the next action.
+# - execute_action: Function that executes the selected action.
+# - format_answer : Function that generates the final response.
+# - tools         : Available tools discovered from the MCP server.
+# - client        : Active MCP client connection.
+
+# OUTPUT:
+# -------
+# Returns the final state containing:
+# - Original user request
+# - Actions performed
+# - Observations collected
+# - Final answer
+# ================================================================================
+
+
+
+
+
+# These functions help create and maintain the agent's execution state.
+
 from state import (
-    create_state,
-    add_action,
-    record_observation,
-    next_step,
-    can_continue,
-    finish
+    create_state,          # Creates the initial state for a user request.
+    add_action,            # Stores an executed action in the state.
+    record_observation,    # Stores the result of an executed action.
+    next_step,             # Increments the execution step counter.
+    can_continue,          # Checks whether the agent can continue execution.
+    finish                 # Marks execution as completed and stores final answer.
 )
 
+
+# ==============================================================================
+# MAIN AGENT EXECUTION LOOP
+# ==============================================================================
 
 async def run_agent_loop(
     user_request,
@@ -16,46 +72,199 @@ async def run_agent_loop(
     tools,
     client
 ):
+    
+    # --------------------------------------------------------------------------
+    # STEP 1: CREATE INITIAL AGENT STATE
+    # --------------------------------------------------------------------------
+
+    # Create a new state for the current user request.
+    #
+    # The state acts as the agent's working memory during execution.
+    #
+    # It typically stores:
+    # - User request
+    # - Current execution step
+    # - Actions performed
+    # - Observations received
+    # - Final answer
+    #
+    # Example:
+    # User request = "Check EventHub login functionality"
+    #
+    # The state is initialized with this request and empty execution history.
 
     state = create_state(user_request)
-# While can_continue: "This is the heart of our agent.“
+    
+    
+    # --------------------------------------------------------------------------
+    # STEP 2: START THE AGENT EXECUTION LOOP
+    # --------------------------------------------------------------------------
+
+    # This is the heart of the Agentic Workflow.
+    #
+    # can_continue() checks whether the agent is allowed to continue.
+    #
+    # For example:
+    # - Continue if the task is not finished.
+    # - Stop if the maximum execution steps are reached.
+    #
+    # The exact stopping conditions are defined in state.py.
+
+    # While can_continue: "This is the heart of our agent.“
 
     while can_continue(state):
-#The planner decides what to do next.
+    
+    
+        # ----------------------------------------------------------------------
+        # STEP 3: PLANNING - DECIDE WHAT TO DO NEXT
+        # ----------------------------------------------------------------------
+
+        # Send the current state and available tools to the Planner.
+        #
+        # The Planner analyzes:
+        # - Original user request
+        # - Previously performed actions
+        # - Previous observations
+        # - Available tools
+        #
+        # Based on this information, it decides the next action.
+        #
+        # Example:
+        # User request: "Check EventHub login functionality"
+        #
+        # Planner might select:
+        # "call_login_api"
+        #
+        # Or it might return:
+        # "FINISH" when no further action is required.
+        # The planner decides what to do next.
 
         action = planner(state, tools)
 
         print("Planner Selected:", action)
+        
+        # ----------------------------------------------------------------------
+        # STEP 4: CHECK WHETHER THE AGENT SHOULD FINISH
+        # ----------------------------------------------------------------------
+
+        # If the Planner returns FINISH, it means that it believes
+        # the requested task has been completed.
+        #
+        # In this case, there is no need to execute another tool.
+
 
         if action == "FINISH":
 
+            # Generate the final response using the accumulated information.
+            #
+            # format_answer() takes:
+            # - User request
+            # - Actions performed
+            # - Observations collected
+            #
+            # It asks the LLM to convert this information into
+            # a natural-language response.
             answer = format_answer(state)
 
+            # Mark the agent execution as completed.
+            # finish() updates the state and stores the final answer.
             finish(state, answer)
 
             break
-# We execute that action.
 
+        
+        # ----------------------------------------------------------------------
+        # STEP 5: EXECUTION - PERFORM THE SELECTED ACTION
+        # ----------------------------------------------------------------------
+
+        # If the selected action is not FINISH, pass it to the Executor.
+        #
+        # The Executor communicates with the MCP server to execute
+        # the requested operation.
+        #
+        # Example:
+        # If the Planner selected "call_login_api",
+        # the Executor invokes the corresponding MCP tool.
+        #
+        # Since execute_action() is asynchronous, we use await.
+        #
+        # The returned result is called an OBSERVATION.
         observation = await execute_action(
             action,
             client
         )
-# We add that action in state
+
+        
+        # ----------------------------------------------------------------------
+        # STEP 6: UPDATE STATE - STORE THE EXECUTED ACTION
+        # ----------------------------------------------------------------------
+
+        # Record the action that was just executed.
+        #
+        # Example:
+        # state["actions"] = [
+        #     "call_login_api"
+        # ]
+        #
+        # This allows the Planner to know what has already been performed
+        # in subsequent iterations
 
         add_action(
             state,
             action
         )
-#    	We remember what happened.
+
+
+        # ----------------------------------------------------------------------
+        # STEP 7: UPDATE STATE - STORE THE OBSERVATION
+        # ----------------------------------------------------------------------
+
+        # Store the result returned by the Executor.
+        #
+        # Example:
+        # Action:
+        # call_login_api
+        #
+        # Observation:
+        # Login API returned HTTP 200.
+        #
+        # This information becomes available to the Planner
+        # during the next iteration.
+        #
+        # The Planner can use this result to decide what to do next.
+
 
         record_observation(
             state,
             action,
             observation
         )
-#	We move to the next iteration.
-     
+
+
+        # ----------------------------------------------------------------------
+        # STEP 8: MOVE TO THE NEXT EXECUTION STEP
+        # ----------------------------------------------------------------------
+
+        # Increment the execution step counter.
+        #
+        # This helps the agent track how many iterations have been performed.
+        #
+        # It can also help enforce a maximum execution limit
+        # through can_continue().     
 
         next_step(state)
 
+
+    # ==============================================================================
+    # STEP 9: RETURN FINAL AGENT STATE
+    # ==============================================================================
+
+    # Once the loop exits, return the updated state to main.py.
+    #
+    # main.py can then access:
+    # - state["actions"]
+    # - state["observations"]
+    # - state["final_answer"]
+    #
+    # This completes the execution lifecycle.
     return state
