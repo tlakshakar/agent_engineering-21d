@@ -67,7 +67,7 @@ def create_state(user_request, max_steps=5):
 # First action  = "Generate a secure password"
 # Second action = "Get current time"
 
-def add_action(state: dict[str, Any], action: Any):
+def add_action(state: dict[str, Any], action: list[Any]):
 
     state["actions"].append(action)
 
