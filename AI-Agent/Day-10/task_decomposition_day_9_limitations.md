@@ -31,14 +31,12 @@ In the Day 9 architecture, the planner operates with a **myopic next-step focus*
 
 ---
 
-## 3. Real Issues Observed in Day-09 Test Runs
-These limitations showed up directly in the multi-tool test runs:
+# Simple words:
 
-* **Skipped sub-tasks on long prompts:** When asked to perform 6 tasks at once, the planner moved through them without a structured plan and once skipped `roll_dice` before returning `FINISH`.
-* **Hitting `max_steps` on self-correction:** Without a plan or buffer, correcting a wrong argument (e.g., `generate_password` with `length: 12` instead of `16`) pushed the loop to `max_steps` before `format_answer` could run.
-* **Hallucinated tool names:** When asked to summarize `meeting_notes.txt` and multiply `15 * 5`, the planner read the file and then tried to invent a non-existent `summarize_file` tool instead of recognizing summarization as a reasoning step over the text already gathered.
+Instead of just tracking what the agent has done so far, `state` now also tracks **what still needs to be done** and **which sub-task is active right now**. 
 
----
+- **Tasks = What to achieve** (the plan/checklist, e.g., Generate password, Get current time).
+- **Actions = What tool call was made** (e.g., generate_password, current_time).
+- **Observations = What came back** (the tool output, e.g., the generated password or time).
 
-## 4. Next Step: Moving to v4 / Advanced Planning
-By storing an explicit **plan (list of sub-tasks)** in `state.py` and updating the planner to track progress against it, the agent can systematically check off each requirement before choosing `FINISH`.
+Separating the plan (Tasks) from execution (Actions) and results (Observations) makes it much easier for the agent to see what's done, what's left, and whether it actually got the result it needed.

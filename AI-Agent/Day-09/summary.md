@@ -118,3 +118,16 @@ sequenceDiagram
    * **Remember (`state.py`):** Saves the action and observation into the notebook and bumps `current_step` up by `1`.
 4. **Wrapping Up (`runner.py`):** Once `FINISH` is chosen (or steps run out), `format_answer` turns the raw observations into a polite, natural answer without talking about internal steps or tools, prints it out, and cleanly closes the connection to the server.
 
+
+## Real Issues Observed in Day-09 Test Runs
+These limitations showed up directly in the multi-tool test runs:
+
+* **Skipped sub-tasks on long prompts:** When asked to perform 6 tasks at once, the planner moved through them without a structured plan and once skipped `roll_dice` before returning `FINISH`.
+* **Hitting `max_steps` on self-correction:** Without a plan or buffer, correcting a wrong argument (e.g., `generate_password` with `length: 12` instead of `16`) pushed the loop to `max_steps` before `format_answer` could run.
+* **Hallucinated tool names:** When asked to summarize `meeting_notes.txt` and multiply `15 * 5`, the planner read the file and then tried to invent a non-existent `summarize_file` tool instead of recognizing summarization as a reasoning step over the text already gathered.
+
+---
+
+## Next Step: Moving to Advanced Planning
+By storing an explicit **plan (list of sub-tasks)** in `state.py` and updating the planner to track progress against it, the agent can systematically check off each requirement before choosing `FINISH`.
+
