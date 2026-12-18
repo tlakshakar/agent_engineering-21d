@@ -119,6 +119,9 @@ def format_answer(state):
             {state["observations"]}
 
             Answer the user naturally.
+            Write a clear, complete response answering every part of the user's request.
+            - Include every result from the observations to address the corresponding part of the user's request.
+            - Keep exact values accurate.
 
             Do not mention internal planning.
             Do not mention state.
@@ -153,6 +156,7 @@ async def main():
     # - Database operations
     #
     # The actual available capabilities depend on the MCP server.
+    
     client = await connect()
 
     # --------------------------------------------------------------------------
@@ -162,11 +166,15 @@ async def main():
     # Ask the MCP server which tools are available.
     #
     # Example:
-    # - search_products
-    # - create_order
-    # - get_user_details
+    # - read_File
+    # - calculate
+    # - check_even_number
+    # - roll_dice
+    # - generate_password
+    # - current_time
     #
     # These are illustrative examples. Actual tools depend on the server.
+    
     tools = await discover_tools(client)
     
     # --------------------------------------------------------------------------

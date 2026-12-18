@@ -1,11 +1,14 @@
 from mcp_client import execute_tool
 from typing import Any
 
-async def execute_action(action: list[Any], client):
+async def execute_action(action: dict[str, Any], client):
     print(f"Executing tool: {action}")
+    tool_name = action.get("tool_name")
+    arguments = action.get("arguments") or {}
     result = await execute_tool(
         client,
-        action
+        tool_name,
+        arguments
     )
 
     if hasattr(result, "content"):

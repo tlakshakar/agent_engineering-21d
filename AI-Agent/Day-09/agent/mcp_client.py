@@ -8,6 +8,15 @@ from pathlib import Path    # Import Path to represent file paths cleanly across
 # discover_tools()   | Retrieve tool definitions  | Find available tools
 # execute_tool()     | Execute a server tool      | Run the selected tool
 
+# Function / Method Used in Each Function:
+#
+# Function         | Methods / Calls Used Inside
+# ---------------- | -------------------------------------------------
+# connect()        | Client(...), client.__aenter__(), print(...)
+# disconnect()     | client.__aexit__(None, None, None)
+# discover_tools() | client.list_tools()
+# execute_tool()   | client.call_tool(tool_name, arguments)
+
 async def connect():  # Define an async function to open a connection to the MCP server.
     """Connect to the MCP Server."""
 

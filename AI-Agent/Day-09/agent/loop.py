@@ -93,7 +93,7 @@ async def run_agent_loop(
     #
     # The state is initialized with this request and empty execution history.
 
-    state = create_state(user_request, 5)
+    state = create_state(user_request, 7)
     
     # --------------------------------------------------------------------------
     # STEP 2: START THE AGENT EXECUTION LOOP
@@ -152,7 +152,7 @@ async def run_agent_loop(
         # In this case, there is no need to execute another tool.
 
 
-        if action == "FINISH":
+        if action.get("action") == "FINISH" or not action.get("tool_name"):
 
             # Generate the final response using the accumulated information.
             #
@@ -161,12 +161,13 @@ async def run_agent_loop(
             # - Actions performed
             # - Observations collected
             #
-            # It asks the LLM to convert this information into
-            # a natural-language response.
+            # It asks the LLM to convert this information into a natural-language response.
+            
             answer = format_answer(state)
 
             # Mark the agent execution as completed.
             # finish() updates the state and stores the final answer.
+            
             finish(state, answer)
 
             break
@@ -188,6 +189,7 @@ async def run_agent_loop(
         # Since execute_action() is asynchronous, we use await.
         #
         # The returned result is called an OBSERVATION.
+        
         observation = await execute_action(
             action,
             client
@@ -205,9 +207,9 @@ async def run_agent_loop(
         #     "generate_password"
         # ]
         #
-        # This allows the Planner to know what has already been performed
-        # in subsequent iterations
-        print(f"Recording the {action} action that was just executed to state")
+        # This allows the Planner to know what has already been performed in subsequent iterations
+        
+        print(f"Update state by recording the {action} action that was just executed")
         add_action(
             state,
             action
@@ -266,4 +268,5 @@ async def run_agent_loop(
     # - state["final_answer"]
     #
     # This completes the execution lifecycle.
+    
     return state

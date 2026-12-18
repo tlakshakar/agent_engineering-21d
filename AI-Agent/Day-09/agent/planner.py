@@ -45,7 +45,7 @@
 from typing import Any
 from openai import OpenAI
 from dotenv import load_dotenv
-import os
+import os, json
 
 load_dotenv()
 
@@ -61,6 +61,14 @@ def build_tool_descriptions(tools: list[Any]):
 
     # Iterate through every tool discovered from the MCP server.
     for tool in tools:
+        
+        # An Input Schema is simply the rulebook (or form) for what inputs a tool accepts before it runs.
+        # If tool has input_schema: getattr(tool, "input_schema", None) returns tool.input_schema.
+        # If tool does NOT have input_schema: Instead of crashing with an AttributeError, it safely returns None.
+        #       Passing 'None' as the fallback keeps our code safe even if a tool object ever lacks an input_schema attribute.
+        schema = getattr(tool, "input_schema", None)
+        
+        
         # Append the tool name and description.
         #
         # Example:
@@ -79,14 +87,20 @@ def build_tool_descriptions(tools: list[Any]):
 
                         Description:
                         {tool.description}
+                        
+                        Input Schema:
+                        {schema}
 
                         ----------------------------
                         """
 
     return descriptions
 
+# --------------------------------------------------------------------------
+# PROBLEM : 
 # Planner keep on going to LLM because of loop which is a problem but for current project this will work
-def planner(state: dict[str, Any], tools: list[Any]):
+# --------------------------------------------------------------------------
+def planner(state: dict[str, Any], tools: list[Any]) -> dict[str, Any]:
 
     # --------------------------------------------------------------------------
     # STEP : PREPARE AVAILABLE TOOL INFORMATION
@@ -149,12 +163,33 @@ def planner(state: dict[str, Any], tools: list[Any]):
         1. Choose only ONE next action.
         2. Never repeat an action that has already been completed.
         3. Use the observations to decide what is still required.
-        4. If the user's request has been completely satisfied, return FINISH.
-        5. Return ONLY the tool name or FINISH.
-        6. Do not explain your answer.
+        4. If the user's request has been completely satisfied, set "action" to "FINISH" and "tool_name" to null.
+        5. Match parameter names and types strictly to each tool's Input Schema.
+        6. Return ONLY valid JSON without markdown fences or extra explanation.
+        
+        Response Instructions:
+        Return ONLY valid JSON in one of these formats:
+
+        To call a tool:
+        {{
+            "tool_name": "selected_tool_name",
+            "arguments": {{ }},
+            "action": "next_action"
+        }}
+
+        When finished:
+        {{
+            "tool_name": null,
+            "arguments": {{}},
+            "action": "FINISH"
+        }}
 
         Next Action:
     """
+
+    toolName = [x.get("tool_name") for x in state["actions"] if x.get("tool_name")]
+    print(f"\nCompleted Actions: {toolName}")
+    print(f"Previous Observations: {state["observations"]}\n")
 
     # The LLM analyzes this information and decides the next action.
     response = client.chat.completions.create(
@@ -171,8 +206,10 @@ def planner(state: dict[str, Any], tools: list[Any]):
         ]
     )
     
-    print(f"Planner Output: {response.choices[0].message.content}") # For example, Planner Output: generate_password
+    raw_content: Any = response.choices[0].message.content
+    print(f"Planner Output: {raw_content}") # For example, Planner Output: generate_password
 
     # Return the selected action to loop.py.
     # 'loop.py' will decide whether to execute the tool or finish.
-    return (str)(response.choices[0].message.content).strip()
+   
+    return json.loads(raw_content) # "json.loads(raw_content)" -> converts a JSON-formatted string into a native Python object—typically a dict
