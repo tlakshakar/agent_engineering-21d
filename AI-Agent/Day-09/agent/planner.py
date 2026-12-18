@@ -58,6 +58,18 @@ client = OpenAI(
 def build_tool_descriptions(tools: list[Any]):
 
     descriptions = ""
+    
+    # [Tool(name='read_File', title='Read File', 
+    # description='Read the contents of a text file from the data folder.\n
+    # Args:\n    filename: Name of the file to read, including its extension.', 
+    # input_schema={'type': 'object', 'additionalProperties': False, 
+    # 'properties': {'filename': {'type': 'string'}}, 
+    # 'required': ['filename']}, 
+    # execution=None, 
+    # output_schema=None, 
+    # icons=None, 
+    # annotations=None, 
+    # meta={'fastmcp': {'tags': []}})]
     print(f"\nBuilding tool description form: {tools}\n")
 
     # Iterate through every tool discovered from the MCP server.
