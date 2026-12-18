@@ -99,6 +99,7 @@ def build_tool_descriptions(tools: list[Any]):
 # --------------------------------------------------------------------------
 # PROBLEM : 
 # Planner keep on going to LLM because of loop which is a problem but for current project this will work
+# Planner mainly thinks what is the next action
 # --------------------------------------------------------------------------
 def planner(state: dict[str, Any], tools: list[Any]) -> dict[str, Any]:
 

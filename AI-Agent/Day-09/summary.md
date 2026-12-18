@@ -46,6 +46,7 @@ Think of Agent State as the memory or notebook of an AI Agent, where it keeps tr
 - Whether the task is completed or not.
 
 ![Agent_Loop_Agent_State](/assets/image.png)
+![agent_loop_from_input](/assets/agent_loop_from_input.png)
 
 # Here, we'll build an Agent State and an Autonomous Agent Loop and Test it
 
