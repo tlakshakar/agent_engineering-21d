@@ -55,6 +55,7 @@ async def execute_tool(  # Define an async function to call a specific tool on t
 
         arguments = {}  # Default to an empty dict so call_tool receives a valid argument mapping.
 
+    # Sends tool_name and arguments to the server and waits until tool execution finishes and a response comes back.
     result = await client.call_tool(  # Invoke the tool remotely/via transport and await its execution result.
         tool_name,  # Pass the target tool name as the first argument to call_tool.
         arguments   # Pass the tool arguments dictionary as the second argument.
