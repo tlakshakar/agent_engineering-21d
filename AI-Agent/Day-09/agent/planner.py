@@ -166,6 +166,7 @@ def planner(state: dict[str, Any], tools: list[Any]) -> dict[str, Any]:
         4. If the user's request has been completely satisfied, set "action" to "FINISH" and "tool_name" to null.
         5. Match parameter names and types strictly to each tool's Input Schema.
         6. Return ONLY valid JSON without markdown fences or extra explanation.
+        7. If data is already present in Previous Observations, do NOT call another tool just to summarize, format, or analyze that data—the final answer step handles that.
         
         Response Instructions:
         Return ONLY valid JSON in one of these formats:
