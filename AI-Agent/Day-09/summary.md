@@ -47,7 +47,7 @@ Think of Agent State as the memory or notebook of an AI Agent, where it keeps tr
 
 ![Agent_Loop_Agent_State](/assets/image.png)
 
-# Here, we'll build Agent State and Agent Loop and Test it
+# Here, we'll build an Agent State and an Autonomous Agent Loop and Test it
 
 sequenceDiagram
     autonumber
