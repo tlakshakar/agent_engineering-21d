@@ -12,7 +12,7 @@ async def execute_action(action: dict[str, Any], client, allowed_tools: set[str]
             "No tool name was specified; answer the user directly using available information."
         )
         
-        
+    # Checking whether the action can be performed from allowed_tools    
     if allowed_tools is not None and tool_name not in allowed_tools:
         return (
             f"Tool '{tool_name}' is not available in the discovered tools. "
