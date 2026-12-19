@@ -2,7 +2,8 @@
 
 # PURPOSE:
 # --------
-# This file implements the AI PLANNER component of the AI Agent.
+# This file implements the AI PLANNER component of the AI Agent. 
+# Planner decides what to execute next (and when to stop).
 
 # The Planner is responsible for deciding WHAT SHOULD HAPPEN NEXT.
 
@@ -175,14 +176,16 @@ def planner(state: dict[str, Any], tools: list[Any]) -> dict[str, Any]:
         Available Tools:
         {tool_descriptions}
 
+        
         Rules:
 
         1. Choose only ONE next action.
-        2. Never repeat an action that has already been completed.
-        3. Use the observations to decide what is still required.
-        4. If the user's request has been completely satisfied, set "action" to "FINISH" and "tool_name" to null.
-        5. Match parameter names and types strictly to each tool's Input Schema.
-        6. Return ONLY valid JSON without markdown fences or extra explanation.
+        2. Never repeat a tool call with the same tool_name and same arguments that has already been executed or marked as a duplicate in Previous Observations.
+        3. Use Previous Observations to decide what information or tool output has already been gathered and what is still missing.
+        4. Before setting "action" to "FINISH", check every part of the user's request against Available Tools. If any part can be supported by an available tool and has not yet been executed, select that tool next—even if another part of the request has no matching tool.
+        5. Once all applicable available tools have been executed (or if no available tool matches the remaining part of the request), set "action" to "FINISH" and "tool_name" to null rather than re-running tools that already returned results.
+        6. Match parameter names and types strictly to each tool's Input Schema.
+        7. Return ONLY valid JSON without markdown fences or extra explanation.
         
         Response Instructions:
         Return ONLY valid JSON in one of these formats:
@@ -198,8 +201,12 @@ def planner(state: dict[str, Any], tools: list[Any]) -> dict[str, Any]:
         {{
             "tool_name": null,
             "arguments": {{}},
-            "action": "FINISH"
+            "action": "FINISH",
+            "unsupported_tasks": []
         }}
+        "unsupported_tasks" lists every part of the User Request that no
+        available tool can perform, in the user's own words. Use an empty
+        list if there are none.
 
         Next Action:
     """

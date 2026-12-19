@@ -59,6 +59,8 @@ from state import (
     finish                 # Marks execution as completed and stores final answer.
 )
 
+MAX_INVALID_TOOL_RETRIES = 1
+
 
 # ==============================================================================
 # MAIN AGENT EXECUTION LOOP
@@ -110,6 +112,10 @@ async def run_agent_loop(
     # The exact stopping conditions are defined in state.py.
 
     # While can_continue: "This is the heart of our agent.“
+    
+    
+    allowed_tools = {tool.name for tool in tools}
+    invalid_tool_retries = 0
 
     while can_continue(state):
         print(f"State: {state}")
@@ -153,6 +159,8 @@ async def run_agent_loop(
 
 
         if action.get("action") == "FINISH":
+            
+            state["unsupported_tasks"] = action.get("unsupported_tasks", [])
 
             # Generate the final response using the accumulated information.
             #
@@ -172,8 +180,22 @@ async def run_agent_loop(
 
             break
 
+        # If no tool_name is provided on a non-FINISH step, record feedback instead of silently breaking.
+        # Example: User Input - Send an email to Tanuj.
         if not action.get("tool_name") or action.get("tool_name") is None:
-            break
+            invalid_tool_retries += 1
+            print("Retrying Tool Name...\n")
+            
+            add_action(state, action)
+            record_observation(
+                state,
+                action,
+                "No tool_name provided in action. Select a valid tool or set action to FINISH.",
+            )
+            next_step(state)
+            if invalid_tool_retries > MAX_INVALID_TOOL_RETRIES:
+                break
+            continue
         
         # ----------------------------------------------------------------------
         # STEP 5: EXECUTION - PERFORM THE SELECTED ACTION
@@ -194,7 +216,8 @@ async def run_agent_loop(
         
         observation = await execute_action(
             action,
-            client
+            client,
+            allowed_tools
         )
 
         

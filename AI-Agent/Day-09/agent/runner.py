@@ -102,7 +102,7 @@ client = OpenAI(
 # STEP : FORMAT THE FINAL RESPONSE
 # ==============================================================================
 
-
+# Writes the reply to the user
 def format_answer(state):
 
     prompt = f"""
@@ -117,16 +117,27 @@ def format_answer(state):
             Observations:
 
             {state["observations"]}
+            
+            Parts of the request that no available capability could perform:
 
-            Answer the user naturally.
-            Write a clear, complete response answering every part of the user's request.
-            - Include every result from the observations to address the corresponding part of the user's request.
-            - Keep exact values accurate.
-            - If a part of the request has no valid tool observation because the tool was unavailable, answer that part directly if you can rather than leaving a gap or mentioning tool failures.
+            {state.get("unsupported_tasks", [])}
+
+            
+            Answer the user naturally and accurately.
+            - Address each part of the request in order.
+            - For each part, give the result from the Observations, or say
+              clearly that it could not be done and why
+            - Only state facts, values, and actions as "done" if they actually show up in the recorded results (Observations)
+            - Never claim or imply that any external or side-effect action was completed unless an observation confirms it.
+            - If a requested action could not be completed because no matching capability or tool is available, state clearly that you could not perform that action, while still providing the results you did obtain (and answering general knowledge questions if asked).
+            - Keep exact values accurate (times, numbers, passwords, etc.,).
+            
+            
             
             Do not mention internal planning.
             Do not mention state.
             Do not mention tools.
+            You may name a missing capability when explaining what could not be done.
             """
 
     response = client.chat.completions.create(
@@ -246,6 +257,17 @@ async def main():
 if __name__ == "__main__":
     asyncio.run(main())
 
+# ###################################################################################################################
+
+# SAMPLE USER INPUTS:
+# - Read shopping_list.txt, calculate 10 plus 20, tell me the current date and time, check whether 10 is even or odd, roll a dice, and generate a 16-character password
+# - Generate a password for me and tell me the current time
+# - Summarize meeting_notes.txt and tell me the defect status
+# - Send an email to Priya with the current time and check if 42 is an even number.
+# - Read non_existent_notes.txt and explain in simple terms what a regression test is
+
+
+# ###################################################################################################################3
 
 
 # OUTPUT:
@@ -312,3 +334,98 @@ if __name__ == "__main__":
 # Here's your password: **GS:rzf%cbY?+**  
 # The current time is **18-12-2026 18:51:47**. Let me know if you need further assistance!
 # (.venv) PS C:\Tanuj\AI Agent Engineering\AI-Agent\Day-09\agent>
+
+
+
+# (.venv) PS C:\Tanuj\AI Agent Engineering\AI-Agent\Day-09\agent>
+# Connected to MCP Server.
+
+# Available Tools
+# ----------------
+# read_File
+# calculate
+# current_time
+# check_even_number
+# roll_dice
+# generate_password
+
+# User : Summarize meeting_notes.txt and tell me the defect status
+
+# Creating an initial state for an AI Agent in a notebook to notedown information about execution progress.
+
+# State: {'user_request': 'Summarize meeting_notes.txt and tell me the defect status', 'current_step': 0, 'max_steps': 10, 'actions': [], 'observations': [], 'finished': False, 'final_answer': ''}
+
+# Completed Actions: []
+# Previous Observations: []
+
+# Planner Output: {
+#     "tool_name": "read_File",
+#     "arguments": {
+#         "filename": "meeting_notes.txt"
+#     },
+#     "action": "next_action"
+# }
+# Planner Selected: {'tool_name': 'read_File', 'arguments': {'filename': 'meeting_notes.txt'}, 'action': 'next_action'}
+# Executing tool: {'tool_name': 'read_File', 'arguments': {'filename': 'meeting_notes.txt'}, 'action': 'next_action'}
+# Update state by recording the {'tool_name': 'read_File', 'arguments': {'filename': 'meeting_notes.txt'}, 'action': 'next_action'} action that was just executed
+# Storing the result/Observation returned by the Executor
+
+# State: {'user_request': 'Summarize meeting_notes.txt and tell me the defect status', 'current_step': 1, 'max_steps': 10, 'actions': [{'tool_name': 'read_File', 'arguments': {'filename': 'meeting_notes.txt'}, 'action': 'next_action'}], 'observations': [{'step': 0, 'action': {'tool_name': 'read_File', 'arguments': {'filename': 'meeting_notes.txt'}, 'action': 'next_action'}, 'observation': 'COMPANY PROJECT MEETING NOTES\n========================================\n\nMeeting Title: E-Commerce Application - Weekly Project Status Meeting\n\nMeeting Date: 07 December 2026\nMeeting Time: 10:00 AM - 11:30 AM\nMeeting Location: Conference Room 2 / Microsoft Teams\n\nPROJECT INFORMATION\n========================================\n\nProject Name: E-Commerce Web Application\nProject Manager: John Smith\nQA Lead: Sarah Wilson\nDevelopment Lead: David Brown\nBusiness Analyst: Alex Johnson\n\nATTENDEES\n========================================\n\n1. John Smith - Project Manager\n2. Sarah Wilson - QA Lead\n3. David Brown - Development Lead\n4. Alex Johnson - Business Analyst\n5. Michael Clark - Senior Developer\n6. Emily Davis - QA Engineer\n7. Robert Wilson - Automation Engineer\n8. Jennifer Taylor - Product Owner\n\nMEETING OBJECTIVES\n========================================\n\nThe purpose of this meeting was to review the current project progress, discuss completed development activities, evaluate testing status, identify pending tasks, and plan activities for the upcoming week.\n\nAGENDA\n========================================\n\n1. Review overall project progress.\n2. Discuss recently completed development activities.\n3. Review functional and API testing progress.\n4. Discuss open defects and their priorities.\n5. Review automation testing coverage.\n6. Identify project risks and dependencies.\n7. Discuss upcoming release timelines.\n8. Assign responsibilities for pending activities.\n\nPROJECT PROGRESS\n========================================\n\nThe development team confirmed that approximately 75% of the planned development activities have been completed.\n\nThe user registration and login functionalities have been implemented successfully. The product listing page is also available for testing.\n\nThe shopping cart functionality is currently under development. The payment integration team is working on connecting the application with the payment gateway.\n\nThe business analyst confirmed that the requirements for the order management module have been reviewed and approved by the product owner.\n\nTESTING STATUS\n========================================\n\nThe QA team has completed functional testing for the login and registration modules.\n\nAPI testing is currently in progress. The team has executed approximately 120 API test scenarios, out of which 105 have passed and 15 have failed.\n\nRegression testing has been completed for the user registration module. Testing for the product listing module is scheduled to begin tomorrow.\n\nThe automation team has automated 65% of the identified critical user journeys using Playwright.\n\nThe team also discussed improving test coverage for negative scenarios, boundary conditions, and error handling.\n\nDEFECT STATUS\n========================================\n\nA total of 18 defects have been reported during the current testing cycle.\n\n- 10 defects have been fixed and verified.\n- 5 defects are currently under investigation.\n- 2 defects are pending developer fixes.\n- 1 defect has been deferred to the next release.\n\nThe QA Lead highlighted that two high-priority defects related to the shopping cart calculation need immediate attention.\n\nThe development team agreed to investigate these issues and provide an update by the end of the day.\n\nAUTOMATION TESTING\n========================================\n\nThe automation team shared the current Playwright automation progress.\n\nThe team has completed automation for the following scenarios:\n\n1. User registration.\n2. User login.\n3. Invalid login attempts.\n4. Product search.\n5. Product details validation.\n6. User logout.\n\nThe team plans to automate shopping cart and checkout scenarios in the next sprint.\n\nThe automation engineer also recommended executing critical regression tests in parallel to reduce overall execution time.\n\nRISKS AND CHALLENGES\n========================================\n\n1. Payment gateway integration is taking longer than expected.\n2. Some API responses are inconsistent across different environments.\n3. Test data availability is affecting execution of certain scenarios.\n4. Two high-priority shopping cart defects may impact the planned release.\n5. Automation coverage for checkout functionality is currently incomplete.\n\nThe project manager requested all team members to highlight potential release risks as early as possible.\n\nDECISIONS TAKEN\n========================================\n\n1. High-priority defects must be resolved before the next regression cycle.\n2. API regression testing will be completed before Friday.\n3. The automation team will prioritize critical business workflows.\n4. The development team will investigate inconsistent API responses.\n5. The QA team will prepare a release readiness report.\n6. The product owner will review the pending payment integration requirements.\n\nACTION ITEMS\n========================================\n\nAction Item 1:\nTask: Investigate shopping cart calculation defects.\nOwner: Michael Clark\nPriority: High\nDue Date: 08 December 2026\nStatus: In Progress\n\nAction Item 2:\nTask: Complete API regression testing.\nOwner: Sarah Wilson\nPriority: High\nDue Date: 09 December 2026\nStatus: Not Started\n\nAction Item 3:\nTask: Automate shopping cart test scenarios.\nOwner: Robert Wilson\nPriority: Medium\nDue Date: 11 December 2026\nStatus: Not Started\n\nAction Item 4:\nTask: Review payment gateway integration requirements.\nOwner: Alex Johnson\nPriority: High\nDue Date: 08 December 2026\nStatus: In Progress\n\nAction Item 5:\nTask: Prepare the release readiness report.\nOwner: Emily Davis\nPriority: High\nDue Date: 11 December 2026\nStatus: Not Started\n\nNEXT MEETING\n========================================\n\nMeeting Date: 10 December 2026\nMeeting Time: 10:00 AM\nMeeting Agenda: Review defect resolution, API testing progress, automation coverage, and release readiness.\n\nMEETING CONCLUSION\n========================================\n\nThe meeting concluded with agreement on the pending activities and their respective owners.\n\nThe project is progressing as planned, although payment integration and shopping cart defects require additional attention.\n\nAll team members agreed to complete their assigned activities within the defined timelines and provide status updates during the next project meeting.\n\nMeeting Status: Completed\n\nNotes Prepared By: Sarah Wilson\nLast Updated: 07 December 2026'}], 'finished': False, 'final_answer': ''}
+
+# Completed Actions: ['read_File']
+# Previous Observations: [{'step': 0, 'action': {'tool_name': 'read_File', 'arguments': {'filename': 'meeting_notes.txt'}, 'action': 'next_action'}, 'observation': 'COMPANY PROJECT MEETING NOTES\n========================================\n\nMeeting Title: E-Commerce Application - Weekly Project Status Meeting\n\nMeeting Date: 07 December 2026\nMeeting Time: 10:00 AM - 11:30 AM\nMeeting Location: Conference Room 2 / Microsoft Teams\n\nPROJECT INFORMATION\n========================================\n\nProject Name: E-Commerce Web Application\nProject Manager: John Smith\nQA Lead: Sarah Wilson\nDevelopment Lead: David Brown\nBusiness Analyst: Alex Johnson\n\nATTENDEES\n========================================\n\n1. John Smith - Project Manager\n2. Sarah Wilson - QA Lead\n3. David Brown - Development Lead\n4. Alex Johnson - Business Analyst\n5. Michael Clark - Senior Developer\n6. Emily Davis - QA Engineer\n7. Robert Wilson - Automation Engineer\n8. Jennifer Taylor - Product Owner\n\nMEETING OBJECTIVES\n========================================\n\nThe purpose of this meeting was to review the current project progress, discuss completed development activities, evaluate testing status, identify pending tasks, and plan activities for the upcoming week.\n\nAGENDA\n========================================\n\n1. Review overall project progress.\n2. Discuss recently completed development activities.\n3. Review functional and API testing progress.\n4. Discuss open defects and their priorities.\n5. Review automation testing coverage.\n6. Identify project risks and dependencies.\n7. Discuss upcoming release timelines.\n8. Assign responsibilities for pending activities.\n\nPROJECT PROGRESS\n========================================\n\nThe development team confirmed that approximately 75% of the planned development activities have been completed.\n\nThe user registration and login functionalities have been implemented successfully. The product listing page is also available for testing.\n\nThe shopping cart functionality is currently under development. The payment integration team is working on connecting the application with the payment gateway.\n\nThe business analyst confirmed that the requirements for the order management module have been reviewed and approved by the product owner.\n\nTESTING STATUS\n========================================\n\nThe QA team has completed functional testing for the login and registration modules.\n\nAPI testing is currently in progress. The team has executed approximately 120 API test scenarios, out of which 105 have passed and 15 have failed.\n\nRegression testing has been completed for the user registration module. Testing for the product listing module is scheduled to begin tomorrow.\n\nThe automation team has automated 65% of the identified critical user journeys using Playwright.\n\nThe team also discussed improving test coverage for negative scenarios, boundary conditions, and error handling.\n\nDEFECT STATUS\n========================================\n\nA total of 18 defects have been reported during the current testing cycle.\n\n- 10 defects have been fixed and verified.\n- 5 defects are currently under investigation.\n- 2 defects are pending developer fixes.\n- 1 defect has been deferred to the next release.\n\nThe QA Lead highlighted that two high-priority defects related to the shopping cart calculation need immediate attention.\n\nThe development team agreed to investigate these issues and provide an update by the end of the day.\n\nAUTOMATION TESTING\n========================================\n\nThe automation team shared the current Playwright automation progress.\n\nThe team has completed automation for the following scenarios:\n\n1. User registration.\n2. User login.\n3. Invalid login attempts.\n4. Product search.\n5. Product details validation.\n6. User logout.\n\nThe team plans to automate shopping cart and checkout scenarios in the next sprint.\n\nThe automation engineer also recommended executing critical regression tests in parallel to reduce overall execution time.\n\nRISKS AND CHALLENGES\n========================================\n\n1. Payment gateway integration is taking longer than expected.\n2. Some API responses are inconsistent across different environments.\n3. Test data availability is affecting execution of certain scenarios.\n4. Two high-priority shopping cart defects may impact the planned release.\n5. Automation coverage for checkout functionality is currently incomplete.\n\nThe project manager requested all team members to highlight potential release risks as early as possible.\n\nDECISIONS TAKEN\n========================================\n\n1. High-priority defects must be resolved before the next regression cycle.\n2. API regression testing will be completed before Friday.\n3. The automation team will prioritize critical business workflows.\n4. The development team will investigate inconsistent API responses.\n5. The QA team will prepare a release readiness report.\n6. The product owner will review the pending payment integration requirements.\n\nACTION ITEMS\n========================================\n\nAction Item 1:\nTask: Investigate shopping cart calculation defects.\nOwner: Michael Clark\nPriority: High\nDue Date: 08 December 2026\nStatus: In Progress\n\nAction Item 2:\nTask: Complete API regression testing.\nOwner: Sarah Wilson\nPriority: High\nDue Date: 09 December 2026\nStatus: Not Started\n\nAction Item 3:\nTask: Automate shopping cart test scenarios.\nOwner: Robert Wilson\nPriority: Medium\nDue Date: 11 December 2026\nStatus: Not Started\n\nAction Item 4:\nTask: Review payment gateway integration requirements.\nOwner: Alex Johnson\nPriority: High\nDue Date: 08 December 2026\nStatus: In Progress\n\nAction Item 5:\nTask: Prepare the release readiness report.\nOwner: Emily Davis\nPriority: High\nDue Date: 11 December 2026\nStatus: Not Started\n\nNEXT MEETING\n========================================\n\nMeeting Date: 10 December 2026\nMeeting Time: 10:00 AM\nMeeting Agenda: Review defect resolution, API testing progress, automation coverage, and release readiness.\n\nMEETING CONCLUSION\n========================================\n\nThe meeting concluded with agreement on the pending activities and their respective owners.\n\nThe project is progressing as planned, although payment integration and shopping cart defects require additional attention.\n\nAll team members agreed to complete their assigned activities within the defined timelines and provide status updates during the next project meeting.\n\nMeeting Status: Completed\n\nNotes Prepared By: Sarah Wilson\nLast Updated: 07 December 2026'}]
+
+# Planner Output: {
+#     "tool_name": null,
+#     "arguments": {},
+#     "action": "FINISH"
+# }
+# Planner Selected: {'tool_name': None, 'arguments': {}, 'action': 'FINISH'}
+
+# Final Answer:
+# The meeting notes summarize the progress, testing status, and action items for the E-Commerce Web Application project. Here's a clear breakdown:  
+
+# ### **Summary of Meeting Notes**  
+# - **Meeting Details**:  
+#   - **Date**: 07 December 2026  
+#   - **Time**: 10:00 AM – 11:30 AM  
+#   - **Location**: Conference Room 2 / Microsoft Teams  
+#   - **Attendees**: Project Manager (John Smith), QA Lead (Sarah Wilson), Development Lead (David Brown), Business Analyst (Alex Johnson), Senior Developer (Michael Clark), QA Engineer (Emily Davis), Automation Engineer (Robert Wilson), Product Owner (Jennifer Taylor).  
+
+# - **Project Progress**:  
+#   - **75% of development tasks** were completed.  
+#   - **User registration and login** are functional.  
+#   - **Shopping cart functionality** is under development.  
+#   - **Order management module** requirements were approved by the product owner.  
+
+# - **Testing Status**:  
+#   - **Functional testing** completed for login/registration.  
+#   - **API testing** (120 scenarios) has 105 passed, 15 failed.  
+#   - **Regression testing** for user registration completed.  
+#   - **Automation testing** covers 65% of critical user journeys using Playwright.  
+
+# - **Defect Status**:  
+#   - **Total defects reported**: 18.  
+#   - **Fixed**: 10 (verified).  
+#   - **Under investigation**: 5.  
+#   - **Pending developer fixes**: 2.  
+#   - **Deferred to next release**: 1.  
+#   - **High-priority defects** (shopping cart calculation) remain unresolved.  
+
+# - **Action Items**:  
+#   - **Investigate shopping cart defects** (Michael Clark, High Priority, In Progress).  
+#   - **Complete API regression testing** (Sarah Wilson, High Priority, Not Started).  
+#   - **Automate shopping cart scenarios** (Robert Wilson, Medium Priority, Not Started).  
+#   - **Review payment gateway requirements** (Alex Johnson, High Priority, In Progress).  
+#   - **Prepare release readiness report** (Emily Davis, High Priority, Not Started).  
+
+# ### **Defect Status Summary**  
+# - **Fixed defects**: 10 (verified).  
+# - **Pending fixes**: 2 (under investigation).  
+# - **Deferred defect**: 1 (to next release).  
+# - **High-priority unresolved defects**: 2 (shopping cart calculation).  
+
+# The project is progressing as planned, but payment integration and shopping cart defects require immediate attention. All team members are assigned timelines to complete their tasks. The meeting concluded with agreement on pending activities and their owners.  
+
+# **Meeting Status**: Completed.
+# (.venv) PS C:\Tanuj\AI Agent Engineering\AI-Agent\Day-09\agent> 

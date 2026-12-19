@@ -1,0 +1,12 @@
+Release: v2.4.0 - Core API & UI
+Target Window: 22:00 - 23:30 IST
+
+Pre-Deployment Checks:
+- Database migration scripts tested on staging snapshot.
+- Environment variables and secrets verified in CI/CD.
+- Rollback plan and previous artifact tag confirmed.
+
+Post-Deployment Checks:
+- Health endpoints returning HTTP 200 across all instances.
+- Authentication and core checkout flows verified.
+- Error logs and latency dashboards monitored for 30 minutes.

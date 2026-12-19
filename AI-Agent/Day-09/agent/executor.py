@@ -1,7 +1,7 @@
 from mcp_client import execute_tool
 from typing import Any
 
-async def execute_action(action: dict[str, Any], client):
+async def execute_action(action: dict[str, Any], client, allowed_tools: set[str] | None = None):
     print(f"Executing tool: {action}")
     tool_name = action.get("tool_name")
     arguments = action.get("arguments") or {}
@@ -11,7 +11,14 @@ async def execute_action(action: dict[str, Any], client):
             "Error: No tool_name provided in action."
             "No tool name was specified; answer the user directly using available information."
         )
-    
+        
+        
+    if allowed_tools is not None and tool_name not in allowed_tools:
+        return (
+            f"Tool '{tool_name}' is not available in the discovered tools. "
+            "Do not retry this tool; note that this action could not be performed and answer any remaining parts directly."
+        )
+
     try:
         result = await execute_tool(
             client,

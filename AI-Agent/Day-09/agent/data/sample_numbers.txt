@@ -1,0 +1,5 @@
+Quarterly Test Execution Metrics:
+- Total automated UI test cases: 140
+- Total API test cases: 85
+- Flaky tests quarantined this sprint: 9
+- Average execution time per full run: 18 minutes
