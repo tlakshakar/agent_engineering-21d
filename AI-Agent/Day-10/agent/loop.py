@@ -174,7 +174,7 @@ async def run_agent_loop(
         #   TASK: Generate a password
         #   TOOL: generate_password
         
-        print("Asking AI/Planner what to do Next")
+        print("Asking AI/Planner what to do Next (AI Model)")
         decision = planner(
             state,
             tools
