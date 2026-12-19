@@ -164,7 +164,8 @@ async def run_agent_loop(
                     # available tool can perform, in the user's own words. Use an empty
                     # list if there are none.
             
-            state["unsupported_tasks"] = action.get("unsupported_tasks", [])
+            state["unsupported_tasks"] = action.get("unsupported_tasks", []) # gets the value of unsupported_tasks from the action dictionary and stores it in the state dictionary
+                                                                             # If the key does not exist, it returns the default value [] (an empty list).
 
             # Generate the final response using the accumulated information.
             #

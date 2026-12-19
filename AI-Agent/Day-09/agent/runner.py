@@ -265,6 +265,7 @@ if __name__ == "__main__":
 # - Summarize meeting_notes.txt and tell me the defect status
 # - Send an email to Priya with the current time and check if 42 is an even number.
 # - Read non_existent_notes.txt and explain in simple terms what a regression test is
+# - Send an email to Priya with the current time
 
 
 # ###################################################################################################################3

@@ -79,9 +79,11 @@ def build_tool_descriptions(tools: list[Any]):
     for tool in tools:
         
         # An Input Schema is simply the rulebook (or form) for what inputs a tool accepts before it runs.
+        # It defines what arguments a function or tool expects before it can run: which parameter names are allowed, what data types they must be, and which ones are required.
         # If tool has input_schema: getattr(tool, "input_schema", None) returns tool.input_schema.
         # If tool does NOT have input_schema: Instead of crashing with an AttributeError, it safely returns None.
         #       Passing 'None' as the fallback keeps our code safe even if a tool object ever lacks an input_schema attribute.
+        
         schema = getattr(tool, "input_schema", None)
         
         

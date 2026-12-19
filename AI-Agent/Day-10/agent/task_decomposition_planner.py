@@ -20,7 +20,7 @@
 # specific tool or arguments to call next.
 # ================================================================================
 
-import os
+import os, re
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -74,13 +74,17 @@ def decompose_task(user_request) -> list[Any]:
     )
 
     result = (str)(response.choices[0].message.content).strip()
+    
+    print("\nDecomposed Tasks:")
+    print("-"*17)
     print(result)
 
     tasks = []
 
     for line in result.splitlines():
 
-        line = line.strip()
+        # Add regular expression so numbered lines like `1. Read meeting_notes.txt` are cleaned before being added to tasks
+        line = re.sub(r"^\d+[\).\s-]+", "", line.strip()).strip()
 
         if line:
             tasks.append(line)

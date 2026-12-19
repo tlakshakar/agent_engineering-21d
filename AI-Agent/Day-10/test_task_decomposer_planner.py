@@ -2,8 +2,9 @@ from agent.task_decomposition_planner import decompose_task
 
 
 user_request = (
+    "Send an email to priya with current time"
     # "Get the current time, generate a secure password, and explain Python."
-    "Read shopping_list.txt, calculate 10 plus 20, tell me the current date and time, check whether 10 is even or odd, roll a dice, and generate a 16-character password."
+    # "Read shopping_list.txt, calculate 10 plus 20, tell me the current date and time, check whether 10 is even or odd, roll a dice, and generate a 16-character password."
 )
 
 

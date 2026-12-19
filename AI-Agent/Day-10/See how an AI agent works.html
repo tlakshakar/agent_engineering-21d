@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>See how an AI agent works</title>
+<meta name="claude:search" content="Interactive simulator of a small AI agent. You type a request, step through task splitting, planning, tool use and the final answer, and watch the agent notebook (state) change. You can switch tools on or off to see the unsupported path. Also known as an agent loop demo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fbfaf7;--cd:#fff;--tx:#1f2328;--mu:#666b72;--ln:#dedcd5;--ac:#185FA5;--acb:#E6F1FB;--ok:#3B6D11;--okb:#EAF3DE;--wn:#854F0B;--wnb:#FAEEDA;--ai:#534AB7;--aib:#EEEDFE;--nb:#f1efe9;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1c1b;--cd:#262625;--tx:#ececea;--mu:#a3a39e;--ln:#43433f;--ac:#85B7EB;--acb:#0C447C;--ok:#97C459;--okb:#27500A;--wn:#EF9F27;--wnb:#412402;--ai:#AFA9EC;--aib:#26215C;--nb:#30302d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1c1b;--cd:#262625;--tx:#ececea;--mu:#a3a39e;--ln:#43433f;--ac:#85B7EB;--acb:#0C447C;--ok:#97C459;--okb:#27500A;--wn:#EF9F27;--wnb:#412402;--ai:#AFA9EC;--aib:#26215C;--nb:#30302d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-size:22px;font-weight:600;margin:0 0 4px}
+.sub{color:var(--mu);margin:0 0 14px}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:10px;padding:14px 16px;margin:0 0 12px}
+.lb{font-size:13px;color:var(--mu);margin:0 0 4px;display:block}
+input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:9px 11px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)}
+button{font:inherit;padding:8px 14px;border:1px solid var(--ln);border-radius:8px;background:var(--cd);color:var(--tx);cursor:pointer}
+button:hover{border-color:var(--mu)}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--cd)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chips button{font-size:13px;padding:4px 10px;border-radius:99px}
+.err{color:var(--wn);font-size:13px;min-height:18px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px}
+.tl{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--ln);border-radius:8px;padding:6px 9px;font-size:13px;cursor:pointer}
+.tl b{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:500;display:block}
+.tl small{color:var(--mu)}
+.tl.used{border-color:var(--ok);background:var(--okb)}
+.tl.off{opacity:.6}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.who{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;margin:0 0 6px}
+.who.ai{background:var(--aib);color:var(--ai)}
+.who.code{background:var(--nb);color:var(--mu)}
+.ttl{font-weight:600;font-size:16px;margin:0 0 4px}
+.ai-box{background:var(--aib);border-radius:8px;padding:8px 11px;margin-top:8px}
+.ai-box pre{margin:0;color:var(--tx)}
+pre{font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;margin:0}
+.nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 12px}
+.nd{border:1px solid var(--ln);border-radius:10px;padding:8px 10px;background:var(--cd);transition:background .2s,border-color .2s}
+.nd b{display:block;font-weight:600;font-size:14px}
+.nd small{color:var(--mu);font-size:12px}
+.nd.on{background:var(--acb);border-color:var(--ac)}
+.tk{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.tk span{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--nb);color:var(--mu)}
+.tk span.completed{background:var(--okb);color:var(--ok)}
+.tk span.unsupported{background:var(--wnb);color:var(--wn)}
+.r{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;padding:5px 8px;border-radius:6px}
+.r.ch{background:var(--acb)}
+.k{font:12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--mu)}
+.r.ch .k{color:var(--ac);font-weight:600}
+.meta{font-size:13px;color:var(--mu);margin:0 0 8px}
+.hint{font-size:13px;color:var(--mu);margin-top:10px}
+.acts,.hist{margin:6px 0 0;padding-left:22px;font-size:14px}
+.acts li{margin:2px 0}
+.hist>li{margin:0 0 10px}
+.hist ul{margin:2px 0 0;padding-left:18px;color:var(--mu);font-size:13px}
+.hist li.mu{color:var(--mu)}
+</style></head>
+<body><div class="wrap">
+<h1>See how an AI agent works</h1>
+<p class="sub">Type a request, press Start, then keep pressing Next step. Everything runs in your browser. A few simple rules play the AI, so no real AI is called.</p>
+
+<div class="card">
+<label class="lb" for="req">Your request</label>
+<input id="req" type="text" value="Get the current time and send an email to Priya">
+<div class="chips" id="ex"></div>
+<div class="err" id="err"></div>
+<span class="lb">Tools on the server (tick to switch on)</span>
+<div class="tools" id="tools"></div>
+<div class="hint">Try this: run the first example, then switch on send_email and run it again. Or switch off current_time.</div>
+<div class="btns"><button class="pri" id="go">Start</button><button id="auto">Auto-play</button><button id="rst">Reset</button></div>
+</div>
+
+<div class="card" id="banner" aria-live="polite">
+<span class="who code" id="who">Waiting</span>
+<div class="ttl" id="ttl">Nothing has happened yet</div>
+<div id="why">Press Start to send your request to the agent.</div>
+<div class="ai-box" id="aiw" style="display:none"><span class="lb">The AI model replied with</span><pre id="ai"></pre></div>
+<div id="acw" style="display:none;margin-top:10px"><span class="lb">Actions taken in this step</span><ol class="acts" id="acts"></ol></div>
+</div>
+
+<div class="nodes" id="nodes">
+<div class="nd" id="n-ai"><b>AI model</b><small>Only writes text</small></div>
+<div class="nd" id="n-loop"><b>Loop</b><small>The boss, runs the steps</small></div>
+<div class="nd" id="n-state"><b>State</b><small>The notebook</small></div>
+<div class="nd" id="n-tools"><b>Tools server</b><small>Does the real work</small></div>
+</div>
+
+<div class="card">
+<div class="meta" id="meta">The state does not exist yet.</div>
+<div class="tk" id="tk"></div>
+<div id="rows"></div>
+</div>
+<div class="card"><div class="ttl">Step history</div><div class="meta">Every action taken so far, step by step.</div><ol class="hist" id="hist"></ol></div>
+</div>
+<script>
+var TOOLS=[["read_File","Reads a text file"],["calculate","Adds, subtracts, multiplies, divides"],["current_time","Gives the date and time"],["check_even_number","Says even or odd"],["roll_dice","Rolls a dice, 1 to 6"],["generate_password","Makes a random password"],["send_email","Sends an email (extra tool)"]];
+var on={read_File:1,calculate:1,current_time:1,check_even_number:1,roll_dice:1,generate_password:1,send_email:0};
+var EX=["Get the current time and send an email to Priya","Generate a 16-character password and roll a dice","Read shopping_list.txt, calculate 10 plus 20, check whether 10 is even","Send an email to Priya with the current time."];
+var KEYS=["user_request","tasks","current_task","current_step","max_steps","actions","observations","results","finished","final_answer","unsupported_tasks"];
+var H=[],S=null,phase="idle",req="",tasks0=[],maxs=0,dec=null,view=null,used=null,got={},timer=null;
+function $(i){return document.getElementById(i)}
+function split(r){var p=r.replace(/[.!?]+$/,"").split(/\s*(?:,|;|\bthen\b|\band\b)\s*/i).map(function(x){return x.trim()}).filter(Boolean);return p.length?p.map(function(x){return x.charAt(0).toUpperCase()+x.slice(1)}):[r]}
+function pick(task){var t=task.toLowerCase(),m,c;
+if(/e-?mail|\bsend\b/.test(t)){m=task.match(/to (\w+)/i);c={tool:"send_email",args:{to:m?m[1]:"someone"}}}
+else if(/password/.test(t)){m=t.match(/(\d+)[- ]?char/);c={tool:"generate_password",args:m?{length:+m[1]}:{}}}
+else if(/dice|roll/.test(t))c={tool:"roll_dice",args:{}};
+else if(/time|date|clock/.test(t))c={tool:"current_time",args:{}};
+else if(/\beven\b|\bodd\b/.test(t)){m=t.match(/(\d+)/);c={tool:"check_even_number",args:m?{number:+m[1]}:{}}}
+else if(/calculate|plus|minus|times|multipl|divid|\d\s*[+*\/-]\s*\d/.test(t)){m=t.match(/(\d+)\s*(plus|\+|minus|-|times|\*|x|multiplied by|divided by|\/)\s*(\d+)/);c={tool:"calculate",args:m?{a:+m[1],b:+m[3],operation:m[2]}:{}}}
+else if(/read|\.txt/.test(t)){m=task.match(/([\w.-]+\.\w+)/);c={tool:"read_File",args:m?{filename:m[1]}:{}}}
+return c&&on[c.tool]?c:null}
+function run(tool,a){var p=function(n){return String(n).padStart(2,"0")};
+if(tool==="current_time"){var d=new Date();return p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+d.getFullYear()+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())}
+if(tool==="roll_dice")return String(1+Math.floor(Math.random()*6));
+if(tool==="generate_password"){var n=a.length||12,c="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%&*+-=?@",s="";for(var i=0;i<n;i++)s+=c.charAt(Math.floor(Math.random()*c.length));return s}
+if(tool==="check_even_number")return a.number===undefined?"Error: no number given.":a.number+" is an "+(a.number%2===0?"even":"odd")+" number.";
+if(tool==="calculate"){if(a.a===undefined)return"Error: could not read two numbers.";var o=a.operation,x=a.a,y=a.b;if(/plus|\+/.test(o))return String(x+y);if(/minus|-/.test(o))return String(x-y);if(/divid|\//.test(o))return y===0?"Error: Division by zero is not allowed.":String(x/y);return String(x*y)}
+if(tool==="read_File"){var f=a.filename||"(no file name)";return f==="shopping_list.txt"?"Shopping List\n- Milk\n- Eggs\n- Bread":f+" not exist."}
+if(tool==="send_email")return"Email sent to "+a.to+" (simulated)";return"Error"}
+function allDone(){return S.tasks.length>0&&S.tasks.every(function(t){return t.status==="completed"})}
+function setSt(task,st){S.tasks.forEach(function(t){if(t.task===task)t.status=st})}
+function answer(){var L=S.tasks.map(function(t){if(t.status==="completed")return"- "+t.task+": "+got[t.task];if(t.status==="unsupported")return"- "+t.task+": I could not do this, because no tool is available for it.";return"- "+t.task+": not done (step limit reached)."});S.final_answer=L.join("\n");S.finished=true;phase="done"}
+function start(){req=$("req").value.trim();if(!req){$("err").textContent="Type a request first, or pick an example.";return false}
+$("err").textContent="";tasks0=split(req);maxs=tasks0.length+1;got={};used=null;
+view={t:"The AI splits your request into tasks",who:"ai",x:"The request is sent to the AI model, which replies with a short to-do list. Here a simple rule plays the AI: it splits on commas, the word and, and the word then. No state exists yet, because the loop first needs the task count.",ai:tasks0.join("\n"),nodes:["ai"],ch:[]};phase="create";return true}
+function stepCreate(){S={user_request:req,tasks:[],current_task:null,current_step:0,max_steps:maxs,actions:[],observations:[],results:[],finished:false,final_answer:"",unsupported_tasks:[]};
+tasks0.forEach(function(t){S.tasks.push({task:t,status:"pending"})});
+view={t:"The loop creates the notebook (state)",who:"code",x:"It saves your request and every task as pending. max_steps is set to the number of tasks plus 1, which is "+maxs+", so the loop can never run forever.",ai:"",nodes:["loop","state"],ch:["user_request","tasks","max_steps"]};phase="plan"}
+function stepPlan(){var r="Round "+(S.current_step+1)+": ";used=null;
+if(S.current_step>=S.max_steps){dec={k:"limit"};view={t:"The step limit is reached",who:"code",x:"current_step is now equal to max_steps, so the loop stops. It still writes an answer for what was done.",ai:"",nodes:["loop"],ch:[]};phase="apply";return}
+if(allDone()){dec={k:"alldone"};view={t:r+"every task is completed",who:"code",x:"All tasks are completed, so the loop skips the planner and goes straight to the final answer.",ai:"",nodes:["loop","state"],ch:[]};phase="apply";return}
+var p=S.tasks.filter(function(t){return t.status==="pending"});
+if(!p.length){dec={k:"finish"};view={t:r+"the planner asks the AI what to do next",who:"ai",x:"No pending task is left, so the AI answers FINISH.",ai:"FINISH",nodes:["loop","ai"],ch:[]};phase="apply";return}
+var task=p[0].task,c=pick(task);
+if(c){dec={k:"tool",task:task,tool:c.tool,args:c.args};view={t:r+"the planner asks the AI what to do next",who:"ai",x:"The AI looks at the pending tasks and the tool list, and picks one task and one tool. Nothing has run yet.",ai:"TASK: "+task+"\nTOOL: "+c.tool+(Object.keys(c.args).length?"\nARGS: "+JSON.stringify(c.args):""),nodes:["loop","ai"],ch:[]}}
+else{dec={k:"unsup",task:task};view={t:r+"the planner asks the AI what to do next",who:"ai",x:"The AI looked through the tool list. No switched-on tool can do this task, so it answers UNSUPPORTED instead of guessing.",ai:"UNSUPPORTED: "+task,nodes:["loop","ai"],ch:[]}}
+phase="apply"}
+function stepApply(){var d=dec;
+if(d.k==="tool"){S.current_task=d.task;var o=run(d.tool,d.args);used=d.tool;got[d.task]=o;S.actions.push(d.tool);S.observations.push({step:S.current_step,action:d.tool,observation:o});S.results.push(o);
+var ok=o.toLowerCase().indexOf("error")!==0;if(ok)setSt(d.task,"completed");else S.results.push("The previous action could not be completed. Do not retry; use existing context or general knowledge in the final answer if appropriate.");
+S.current_step++;view={t:"The loop runs the tool and saves the result",who:"code",x:"The tool "+d.tool+" ran on the server and returned: "+o.split("\n")[0]+". "+(ok?"The task is ticked as completed.":"The result starts with Error, so the task stays pending.")+" Then 1 is added to current_step.",ai:"",nodes:["loop","tools","state"],ch:["current_task","actions","observations","results","tasks","current_step"]};phase="plan"}
+else if(d.k==="unsup"){var n="Could not perform "+d.task+" because no matching capability/tool is available.";S.unsupported_tasks.push(d.task);S.observations.push({step:S.current_step,action:"UNSUPPORTED",observation:n});S.results.push(n);setSt(d.task,"unsupported");S.current_step++;
+view={t:"The loop marks the task as unsupported",who:"code",x:"No tool runs. The loop saves a note in observations and results, adds the task to unsupported_tasks, marks it unsupported, and adds 1 to current_step.",ai:"",nodes:["loop","state"],ch:["unsupported_tasks","observations","results","tasks","current_step"]};phase="plan"}
+else{answer();view={t:"The AI writes the final answer",who:"ai",x:"The whole notebook goes to the AI, which writes one reply. Here a simple rule plays the AI and lists each task with its result. Then finished becomes True and the loop ends.",ai:"",nodes:["ai","state"],ch:["final_answer","finished"]}}}
+function mkActs(ran){var d=dec,n;
+if(ran==="idle")return["Loop calls decompose_task(request)","The request is sent to the AI model","The AI replies with "+tasks0.length+" line(s) of text","Each line is cleaned and becomes one task (not saved in a state yet)","max_steps will be "+tasks0.length+" tasks + 1 = "+maxs];
+if(ran==="create")return["create_state(request, "+maxs+") builds the empty notebook","add_task() is called "+tasks0.length+" time(s), each with status pending","The notebook now holds your request, the tasks and max_steps = "+maxs];
+if(ran==="plan"){
+if(d.k==="limit")return["can_continue() is False, because current_step is "+S.current_step+" and max_steps is "+S.max_steps,"The while loop ends","Fallback: format_answer(state) is called so the user still gets a reply"];
+if(d.k==="alldone")return["can_continue() is True","all_tasks_completed() is True","The planner is skipped","format_answer(state) is called next"];
+var b=["can_continue() is True: step "+S.current_step+" is below max_steps "+S.max_steps,"all_tasks_completed() is False","planner(state, tools) sends the notebook and the tool list to the AI"];
+if(d.k==="finish")return b.concat(["The AI replies FINISH","The loop will write the final answer"]);
+if(d.k==="unsup")return b.concat(["The AI replies UNSUPPORTED: "+d.task,"The loop recognises the UNSUPPORTED prefix"]);
+return b.concat(["The AI replies with TASK, TOOL"+(Object.keys(d.args).length?" and ARGS":""),"parse_decision() splits the reply into task, tool and args"])}
+if(d.k==="tool"){n=S.current_step-1;var o=got[d.task],ok=o.toLowerCase().indexOf("error")!==0;
+return["current_task is set to "+d.task,"execute_action() calls "+d.tool+" with "+JSON.stringify(d.args),"The server returns: "+o.split("\n")[0],"add_action("+d.tool+") saves the tool name","record_observation(step "+n+") saves the result","add_result() saves the result text",ok?"complete_task() ticks the task as completed":"The result starts with Error, so the task stays pending and a hint is added to results","next_step() moves current_step from "+n+" to "+S.current_step]}
+if(d.k==="unsup"){n=S.current_step-1;return["The task is added to unsupported_tasks","record_observation(step "+n+") saves the note, with action UNSUPPORTED","add_result() saves the same note","The task status is set to unsupported","No tool is run, so actions does not change","next_step() moves current_step from "+n+" to "+S.current_step]}
+return["format_answer(state) sends the whole notebook to the AI","The AI writes the reply","finish() saves it in final_answer","finished is set to True and the loop ends"]}
+function fv(v){if(v===null)return"None";if(v===true)return"True";if(v===false)return"False";if(typeof v==="number")return String(v);if(typeof v==="string")return v===""?'""':JSON.stringify(v);if(Array.isArray(v)){if(!v.length)return"[]";return"[\n"+v.map(function(x){return"  "+JSON.stringify(x)}).join(",\n")+"\n]"}return JSON.stringify(v)}
+function draw(){var v=view||{t:"Nothing has happened yet",who:"code",x:"Press Start to send your request to the agent.",ai:"",nodes:[],ch:[]};
+$("who").className="who "+v.who;$("who").textContent=v.who==="ai"?"AI model":"Plain code";if(!view)$("who").textContent="Waiting";
+$("ttl").textContent=(view?"Step "+H.length+": ":"")+v.t;$("why").textContent=v.x;
+$("aiw").style.display=v.ai?"block":"none";$("ai").textContent=v.ai;
+["ai","loop","state","tools"].forEach(function(n){$("n-"+n).className="nd"+(v.nodes.indexOf(n)>=0?" on":"")});
+var rows=$("rows");rows.innerHTML="";var tk=$("tk");tk.innerHTML="";
+if(!S){$("meta").textContent=view?"The state does not exist yet. It is created in the next step.":"The state does not exist yet.";}
+else{$("meta").textContent="State: step "+S.current_step+" of "+S.max_steps+" used. Highlighted rows changed in the last step.";
+S.tasks.forEach(function(t){var s=document.createElement("span");s.className=t.status;s.textContent=t.task+" : "+t.status;tk.appendChild(s)});
+KEYS.forEach(function(k){var r=document.createElement("div");r.className="r"+(v.ch.indexOf(k)>=0?" ch":"");var a=document.createElement("div");a.className="k";a.textContent=k;var b=document.createElement("pre");b.textContent=fv(S[k]);r.appendChild(a);r.appendChild(b);rows.appendChild(r)})}
+var ac=$("acts");ac.innerHTML="";var al=v.a||[];$("acw").style.display=al.length?"block":"none";al.forEach(function(x){var li=document.createElement("li");li.textContent=x;ac.appendChild(li)});
+var hs=$("hist");hs.innerHTML="";if(!H.length){var e0=document.createElement("li");e0.className="mu";e0.textContent="No steps yet.";hs.appendChild(e0)}
+H.forEach(function(h){var li=document.createElement("li");var b=document.createElement("b");b.textContent=h.t+(h.who==="ai"?" (AI model)":" (plain code)");li.appendChild(b);var u=document.createElement("ul");h.a.forEach(function(x){var q=document.createElement("li");q.textContent=x;u.appendChild(q)});li.appendChild(u);hs.appendChild(li)});
+TOOLS.forEach(function(t){var e=$("t-"+t[0]);e.className="tl"+(on[t[0]]?"":" off")+(used===t[0]?" used":"")});
+$("go").textContent=phase==="idle"?"Start":phase==="done"?"Finished":"Next step";
+$("go").className=phase==="done"?"":"pri"}
+function next(){if(phase==="done")return;var ran=phase;if(phase==="idle"){if(!start())return}else if(phase==="create")stepCreate();else if(phase==="plan")stepPlan();else stepApply();view.a=mkActs(ran);H.push({t:view.t,who:view.who,a:view.a});
+if(phase==="done"&&timer)stopAuto();draw()}
+function stopAuto(){clearInterval(timer);timer=null;$("auto").textContent="Auto-play"}
+function reset(){stopAuto();H=[];S=null;phase="idle";view=null;used=null;dec=null;got={};draw()}
+$("go").onclick=function(){if(timer)stopAuto();next()};
+$("auto").onclick=function(){if(timer){stopAuto();return}if(phase==="done")reset();$("auto").textContent="Pause";next();timer=setInterval(next,1700)};
+$("rst").onclick=reset;
+EX.forEach(function(e){var b=document.createElement("button");b.textContent=e;b.onclick=function(){$("req").value=e;reset()};$("ex").appendChild(b)});
+TOOLS.forEach(function(t){var l=document.createElement("label");l.id="t-"+t[0];var c=document.createElement("input");c.type="checkbox";c.checked=!!on[t[0]];c.onchange=function(){on[t[0]]=c.checked?1:0;draw()};var d=document.createElement("div");d.innerHTML="<b></b><small></small>";d.firstChild.textContent=t[0];d.lastChild.textContent=t[1];l.appendChild(c);l.appendChild(d);$("tools").appendChild(l)});
+draw();
+</script></body></html>
