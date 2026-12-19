@@ -10,23 +10,23 @@ from memory import (
 create_database()
 
 save_memory(
-    "My name is Pankaj.",
-    "Nice to meet you, Pankaj."
+    "My name is Tanuj.",            # user_message
+    "Nice to meet you, Tanuj."      # assistant_message
 )
 
 save_memory(
-    "I am learning Python.",
-    "Python is useful for AI development."
+    "I am learning Python.",                    # user_message
+    "Python is useful for AI development."      # assistant_message    
 )
 
 save_memory(
-    "I am learning about MCP.",
-    "MCP allows AI applications to use tools."
+    "I am learning about MCP.",                     # user_message
+    "MCP allows AI applications to use tools."      # assistant_message
 )
 
 
 results = search_semantic_memories(
-    "What is my name"
+    "MCP allows?"
 )
 
 print("\nRelevant Memories")
