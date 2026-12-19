@@ -1,3 +1,9 @@
+# Task Decomposer breaks a large task to smaller goals/tasks
+# Those tasks are stored in agent's state
+# The planner looks the tasks, previous actions and observations, and decides what should happen next but it will not execute any tool
+# Executor executes the tool
+# Post execution, saves results, observations and action
+# The state is updated
 # ==============================================================================
 # AGENT FLOW, STEP BY STEP (what this file does)
 #
