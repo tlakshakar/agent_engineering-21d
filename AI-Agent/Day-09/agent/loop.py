@@ -160,6 +160,10 @@ async def run_agent_loop(
 
         if action.get("action") == "FINISH":
             
+            # "unsupported_tasks" lists every part of the User Request that no
+                    # available tool can perform, in the user's own words. Use an empty
+                    # list if there are none.
+            
             state["unsupported_tasks"] = action.get("unsupported_tasks", [])
 
             # Generate the final response using the accumulated information.
