@@ -132,11 +132,12 @@ def search_semantic_memories(
 
     results = []  # Initialize list to collect matching memories
 
-    for (  # Unpack fields from each row in rows
-        user_message,  # User message text
+    # Iterate all rows
+    for (
+        user_message,       # User message text
         assistant_message,  # Assistant message text
-        embedding_json,  # JSON-encoded embedding string
-        created_at  # Timestamp when the memory was created
+        embedding_json,     # JSON-encoded embedding string
+        created_at          # Timestamp when the memory was created
     ) in rows:
 
         memory_embedding = json.loads(  # Parse JSON string back into a list of numbers
