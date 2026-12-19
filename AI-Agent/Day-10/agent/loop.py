@@ -262,6 +262,7 @@ async def run_agent_loop(
 
         # --------------------------------
         # Update state
+        # add_action(generate_password) saves the tool name
         # --------------------------------
 
         add_action(
