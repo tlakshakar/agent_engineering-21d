@@ -131,6 +131,11 @@ def complete_task(state, task):
         .replace("_", " ")              # Turn underscores into spaces so snake_case matches words
     )
 
+    # Example: state["tasks"]
+    # [
+    #     {"task":"Generate a 16-character password","status":"completed"},
+    #     {"task":"Roll a dice","status":"completed"}
+    # ]
     for item in state["tasks"]:         # Loop through every task dictionary currently stored in state
 
         normalized_existing_task = (    # Clean up the stored task name the exact same way
