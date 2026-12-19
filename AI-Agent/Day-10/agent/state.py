@@ -1,3 +1,88 @@
+# ==============================================================================
+# FILE NAME: state.py
+#
+# PURPOSE:
+# --------
+# This file is the agent's NOTEBOOK (working memory).
+# It only STORES and UPDATES data. It never calls the AI and never runs a tool.
+#
+# HOW THE FUNCTIONS ARE USED, IN SEQUENCE:
+# ----------------------------------------
+# 1. create_state(user_request, max_steps)
+#    - Called once at the start. Builds an empty notebook.
+#    - loop.py passes max_steps = number of tasks + 1 (default is 5).
+#    - Fields created:
+#        user_request       : the original text typed by the user
+#        tasks              : empty list (the to-do list)
+#        current_task       : None
+#        current_step       : 0
+#        max_steps          : the step limit
+#        actions            : empty list (tool names that were run)
+#        observations       : empty list (step-wise log of results)
+#        results            : empty list (plain result texts and notes)
+#        finished           : False
+#        final_answer       : "" (empty until the end)
+#        unsupported_tasks  : empty list (tasks no tool can do)
+#
+# 2. add_task(state, task)
+#    - Called once for each task the AI wrote.
+#    - Adds {"task": "<text>", "status": "pending"} to tasks.
+#
+# 3. can_continue(state)
+#    - Checked at the top of every loop round.
+#    - True only if finished is False AND current_step < max_steps.
+#    - If False, the loop stops.
+#
+# 4. all_tasks_completed(state)
+#    - Checked right after can_continue().
+#    - False if the task list is empty.
+#    - True only if EVERY task has status "completed".
+#    - A task with status "unsupported" does NOT count as completed, so the
+#      planner is called once more and is expected to return FINISH.
+#
+# 5. get_pending_tasks(state)
+#    - Returns the names of tasks whose status is still "pending".
+#    - Not used right now (planner.py builds its own pending list).
+#
+# 6. Recording a tool run (after the executor finishes)
+#    - add_action(state, action)
+#        adds the tool name to actions (only the name, not the arguments).
+#    - record_observation(state, action, observation)
+#        adds a log entry to observations: step number, action, result.
+#    - add_result(state, result)
+#        adds the plain result text to results.
+#
+# 7. complete_task(state, task)
+#    - Finds the matching task and sets its status to "completed".
+#    - Matching ignores spaces at the ends, capital letters, and underscores
+#      (an underscore is treated like a space).
+#    - Returns True if a match was found, False if not.
+#    - loop.py calls it only when the result does not start with "error".
+#
+# 8. Recording an UNSUPPORTED task (done directly inside loop.py)
+#    - loop.py appends the task to state["unsupported_tasks"].
+#    - It uses record_observation() and add_result() to save a note.
+#    - It sets the task status to "unsupported" itself, because state.py
+#      has no function for that.
+#
+# 9. next_step(state)
+#    - Adds 1 to current_step at the end of every round that ran a tool or
+#      marked a task unsupported.
+#    - It is NOT called when the planner returns FINISH.
+#
+# 10. finish(state, answer)
+#    - Called last, after answer.py writes the reply.
+#    - Saves the reply in final_answer and sets finished = True.
+#    - After this, can_continue() returns False.
+#
+# NOTE:
+# -----
+# current_task is set by loop.py (not by this file), and only when a tool is
+# run. After an unsupported round it still shows the previous task.
+# ==============================================================================
+
+
+
 def create_state(user_request, max_steps=5):
     """Create and return the agent's initial working memory ("notebook") for one request."""
     
