@@ -123,8 +123,19 @@ sequenceDiagram
 These limitations showed up directly in the multi-tool test runs:
 
 * **Skipped sub-tasks on long prompts:** When asked to perform 6 tasks at once, the planner moved through them without a structured plan and once skipped `roll_dice` before returning `FINISH`.
+
+```
+Telling the LLM "don't finish until everything is done" is just a polite suggestion in the prompt, not a hard rule. Instead of trusting the LLM's word, your Python code should track each task as pending or completed and double-check that nothing is left pending before letting the agent stop.
+```
+
 * **Hitting `max_steps` on self-correction:** Without a plan or buffer, correcting a wrong argument (e.g., `generate_password` with `length: 12` instead of `16`) pushed the loop to `max_steps` before `format_answer` could run.
+
 * **Hallucinated tool names:** When asked to summarize `meeting_notes.txt` and multiply `15 * 5`, the planner read the file and then tried to invent a non-existent `summarize_file` tool instead of recognizing summarization as a reasoning step over the text already gathered.
+
+```
+Reading a file and summarizing it are two different steps: read_File fetches the text, and the LLM can summarize it on its own without needing a special tool. The LLM made up summarize_file because prompts alone can't force an LLM to never hallucinate. Before running any tool, your Python code should check that the tool name actually exists in your list of real tools—and if it doesn't, push back and tell the LLM to pick a real one.
+```
+
 
 ---
 

@@ -9,11 +9,17 @@ async def execute_action(action: dict[str, Any], client):
     if not tool_name:
         return "Error: No tool_name provided in action."
     
-    result = await execute_tool(
-        client,
-        tool_name,
-        arguments
-    )
+    try:
+        result = await execute_tool(
+            client,
+            tool_name,
+            arguments
+        )
+    except Exception:
+        return (
+            f"Tool {tool_name} is not available"
+            f"Do not retry '{tool_name}'; answer this part directly if possible using existing context or general knowledge."
+        )
 
     if hasattr(result, "content"):
 
