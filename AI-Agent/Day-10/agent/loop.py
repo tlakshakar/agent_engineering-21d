@@ -2,7 +2,7 @@
 # Those tasks are stored in agent's state
 # The planner looks the tasks, previous actions and observations, and decides what should happen next but it will not execute any tool
 # Executor executes the tool
-# Post execution, saves results, observations and action
+# Post execution, saves results, observations and action (keeps a history list of which actions/tools the agent has run so far)
 # The state is updated
 
 # ==============================================================================
