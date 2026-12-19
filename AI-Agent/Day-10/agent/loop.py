@@ -171,7 +171,7 @@ async def run_agent_loop(
     )
 
     # Set max_steps based on decomposed tasks + buffer of 2 (fallback to 2 if empty)
-    max_steps = len(planned_tasks) + 1 if planned_tasks else 5
+    max_steps = len(planned_tasks) + 2 if planned_tasks else 5
 
     # builds the empty notebook
     state = create_state(
@@ -372,7 +372,7 @@ async def run_agent_loop(
         # Mark task complete
         # --------------------------------
 
-        if not observation.lower().startswith("error"):
+        if not observation.lower().startswith("error") or "not exist" in observation.lower():
 
             complete_task(  # Generate a password = completed
                 state,

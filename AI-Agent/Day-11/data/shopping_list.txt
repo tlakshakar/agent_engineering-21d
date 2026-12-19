@@ -1,0 +1,23 @@
+Shopping List
+-------------
+
+Dairy
+[ ] Milk
+[ ] Eggs
+Bakery
+[ ] Bread
+Groceries
+[ ] Rice
+[ ] Wheat flour (Atta)
+[ ] Cooking oil
+[ ] Sugar
+[ ] Tea / Coffee
+Vegetables
+[ ] Potatoes
+[ ] Onions
+[ ] Tomatoes
+Fruits
+[ ] Fruits
+Household
+[ ] Soap
+[ ] Toothpaste

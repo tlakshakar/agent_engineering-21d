@@ -19,7 +19,7 @@ def read_File(filename: str):
     file_path = os.path.join(BASE_DIR,"data",filename)
     
     if not os.path.isfile(file_path):
-        return f"{filename} not exist."
+        return f"Error: {filename} not exist."
     
     with open(file_path,"r",encoding="utf-8") as file:
         return file.read()

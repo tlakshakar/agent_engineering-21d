@@ -1,0 +1,182 @@
+COMPANY PROJECT MEETING NOTES
+========================================
+
+Meeting Title: E-Commerce Application - Weekly Project Status Meeting
+
+Meeting Date: 07 December 2026
+Meeting Time: 10:00 AM - 11:30 AM
+Meeting Location: Conference Room 2 / Microsoft Teams
+
+PROJECT INFORMATION
+========================================
+
+Project Name: E-Commerce Web Application
+Project Manager: John Smith
+QA Lead: Sarah Wilson
+Development Lead: David Brown
+Business Analyst: Alex Johnson
+
+ATTENDEES
+========================================
+
+1. John Smith - Project Manager
+2. Sarah Wilson - QA Lead
+3. David Brown - Development Lead
+4. Alex Johnson - Business Analyst
+5. Michael Clark - Senior Developer
+6. Emily Davis - QA Engineer
+7. Robert Wilson - Automation Engineer
+8. Jennifer Taylor - Product Owner
+
+MEETING OBJECTIVES
+========================================
+
+The purpose of this meeting was to review the current project progress, discuss completed development activities, evaluate testing status, identify pending tasks, and plan activities for the upcoming week.
+
+AGENDA
+========================================
+
+1. Review overall project progress.
+2. Discuss recently completed development activities.
+3. Review functional and API testing progress.
+4. Discuss open defects and their priorities.
+5. Review automation testing coverage.
+6. Identify project risks and dependencies.
+7. Discuss upcoming release timelines.
+8. Assign responsibilities for pending activities.
+
+PROJECT PROGRESS
+========================================
+
+The development team confirmed that approximately 75% of the planned development activities have been completed.
+
+The user registration and login functionalities have been implemented successfully. The product listing page is also available for testing.
+
+The shopping cart functionality is currently under development. The payment integration team is working on connecting the application with the payment gateway.
+
+The business analyst confirmed that the requirements for the order management module have been reviewed and approved by the product owner.
+
+TESTING STATUS
+========================================
+
+The QA team has completed functional testing for the login and registration modules.
+
+API testing is currently in progress. The team has executed approximately 120 API test scenarios, out of which 105 have passed and 15 have failed.
+
+Regression testing has been completed for the user registration module. Testing for the product listing module is scheduled to begin tomorrow.
+
+The automation team has automated 65% of the identified critical user journeys using Playwright.
+
+The team also discussed improving test coverage for negative scenarios, boundary conditions, and error handling.
+
+DEFECT STATUS
+========================================
+
+A total of 18 defects have been reported during the current testing cycle.
+
+- 10 defects have been fixed and verified.
+- 5 defects are currently under investigation.
+- 2 defects are pending developer fixes.
+- 1 defect has been deferred to the next release.
+
+The QA Lead highlighted that two high-priority defects related to the shopping cart calculation need immediate attention.
+
+The development team agreed to investigate these issues and provide an update by the end of the day.
+
+AUTOMATION TESTING
+========================================
+
+The automation team shared the current Playwright automation progress.
+
+The team has completed automation for the following scenarios:
+
+1. User registration.
+2. User login.
+3. Invalid login attempts.
+4. Product search.
+5. Product details validation.
+6. User logout.
+
+The team plans to automate shopping cart and checkout scenarios in the next sprint.
+
+The automation engineer also recommended executing critical regression tests in parallel to reduce overall execution time.
+
+RISKS AND CHALLENGES
+========================================
+
+1. Payment gateway integration is taking longer than expected.
+2. Some API responses are inconsistent across different environments.
+3. Test data availability is affecting execution of certain scenarios.
+4. Two high-priority shopping cart defects may impact the planned release.
+5. Automation coverage for checkout functionality is currently incomplete.
+
+The project manager requested all team members to highlight potential release risks as early as possible.
+
+DECISIONS TAKEN
+========================================
+
+1. High-priority defects must be resolved before the next regression cycle.
+2. API regression testing will be completed before Friday.
+3. The automation team will prioritize critical business workflows.
+4. The development team will investigate inconsistent API responses.
+5. The QA team will prepare a release readiness report.
+6. The product owner will review the pending payment integration requirements.
+
+ACTION ITEMS
+========================================
+
+Action Item 1:
+Task: Investigate shopping cart calculation defects.
+Owner: Michael Clark
+Priority: High
+Due Date: 08 December 2026
+Status: In Progress
+
+Action Item 2:
+Task: Complete API regression testing.
+Owner: Sarah Wilson
+Priority: High
+Due Date: 09 December 2026
+Status: Not Started
+
+Action Item 3:
+Task: Automate shopping cart test scenarios.
+Owner: Robert Wilson
+Priority: Medium
+Due Date: 11 December 2026
+Status: Not Started
+
+Action Item 4:
+Task: Review payment gateway integration requirements.
+Owner: Alex Johnson
+Priority: High
+Due Date: 08 December 2026
+Status: In Progress
+
+Action Item 5:
+Task: Prepare the release readiness report.
+Owner: Emily Davis
+Priority: High
+Due Date: 11 December 2026
+Status: Not Started
+
+NEXT MEETING
+========================================
+
+Meeting Date: 10 December 2026
+Meeting Time: 10:00 AM
+Meeting Agenda: Review defect resolution, API testing progress, automation coverage, and release readiness.
+
+MEETING CONCLUSION
+========================================
+
+The meeting concluded with agreement on the pending activities and their respective owners.
+
+The project is progressing as planned, although payment integration and shopping cart defects require additional attention.
+
+All team members agreed to complete their assigned activities within the defined timelines and provide status updates during the next project meeting.
+
+Meeting Status: Completed
+
+Notes Prepared By: Sarah Wilson
+Last Updated: 07 December 2026

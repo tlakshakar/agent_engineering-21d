@@ -1,0 +1,13 @@
+Project: Checkout & Payments Modernization
+Date: December 18, 2026
+Attendees: Priya, Rohan, Vikram, Ananya
+
+Key Decisions:
+- Freeze legacy XML payment endpoints by January 15 and migrate remaining partners to ISO 20022 formats.
+- Move nightly regression suite runs from 2:00 AM IST to 11:30 PM IST to catch build failures earlier.
+- Use stubbed third-party webhook responses in staging for unstable sandbox environments.
+
+Action Items:
+- Vikram to publish the updated API contract spec by Friday.
+- Ananya to verify smoke test coverage on the staging environment.
+- Priya to share release readiness sign-off criteria with stakeholders.

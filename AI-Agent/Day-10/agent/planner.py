@@ -82,6 +82,10 @@ def planner(state, tools) -> str:
             Available Tools:
 
             {tool_descriptions}
+            
+            Unsupported Tasks:
+
+            {state.get("unsupported_tasks", [])}
 
             
             Rules:
