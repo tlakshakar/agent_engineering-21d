@@ -7,7 +7,10 @@ async def execute_action(action: dict[str, Any], client):
     arguments = action.get("arguments") or {}
     
     if not tool_name:
-        return "Error: No tool_name provided in action."
+        return (
+            "Error: No tool_name provided in action."
+            "No tool name was specified; answer the user directly using available information."
+        )
     
     try:
         result = await execute_tool(
