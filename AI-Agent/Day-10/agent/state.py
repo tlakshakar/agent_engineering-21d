@@ -151,7 +151,7 @@ def complete_task(state, task):
 
 def add_action(state, action):
     """Record a tool or action that was executed in the agent's action history."""
-    
+    # keeps a history list of which actions/tools the agent has run so far
     state["actions"].append(action)     # Append the action to state["actions"]
 
 
