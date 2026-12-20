@@ -3,7 +3,7 @@
 # The planner looks the tasks, previous actions and observations, and decides what should happen next but it will not execute any tool
 # Executor executes the tool
 # Post execution, saves results, observations and action (keeps a history list of which actions/tools the agent has run so far)
-# The state is updated
+# The state is updated and repeats the loop until all tasks are DONE
 
 # ==============================================================================
 # AGENT FLOW, STEP BY STEP (what this file does)
@@ -189,7 +189,7 @@ async def run_agent_loop(
     print("\nInitial state:")
     print(state)
 
-    print("\nAdding tasks to state post task decomposition.....")
+    print("\nStoring Decomposed Tasks in State.....")
     for task in planned_tasks:
         # Adding tasks to state/notebook
         # tasks = [Generate a password: pending,

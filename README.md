@@ -1,4 +1,5 @@
-# Day-by-Day Recap
+# Day-by-Day
+
 **Day 1** — Basic Q&A Assistant: We created an AI assistant capable of answering user questions.
 
 **Day 2** — Conversation Memory: We added memory so the assistant could keep track of earlier messages in a conversation.
@@ -15,11 +16,11 @@
 
 **Day 8** — Move all tools from local machine to MCP Server
 
-**Day 9** — 
+**Day 9** — Build an Autonomous Agent
 
-**Day 10** — 
+**Day 10** — Enhance autonomous agent to handle larger goals
 
-**Day 11** — 
+**Day 11** — Integrate Memory to autonomous agent by storing into memory and save its state to allow the current execution state to carry retrieved long term memories
 
 **Day 12** — 
 

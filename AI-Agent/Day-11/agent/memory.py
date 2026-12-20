@@ -71,6 +71,7 @@ def cosine_similarity(vector1, vector2):
 # ##############################################################################################################################
 
 # Define function to save a user-assistant exchange
+# It stores the user's question and the full answer, in two columns. Basically it saves everything
 def save_memory(user_message, assistant_message):
     text = user_message + "\n" + assistant_message  # Combine user and assistant messages with a newline
 
@@ -80,7 +81,7 @@ def save_memory(user_message, assistant_message):
     connection = sqlite3.connect(DATABASE)  # Connect to the SQLite database
     cursor = connection.cursor()            # Create a cursor to execute SQL queries
     
-    
+    print("Saving Memories to DB...")
 
     # Execute parameterized INSERT statement
     cursor.execute(
@@ -168,5 +169,29 @@ def search_semantic_memories(
     # print(results)  # Commented-out debug print statement
 
     return results[:top_k]  # Return up to top_k highest-scoring results
+
+# ##############################################################################################################################
+
+def save_semantic_memory(fact):
+    connection = sqlite3.connect(DATABASE)
+    cursor = connection.cursor()
+
+    embedding = create_embedding(fact)
+
+    cursor.execute(
+        """
+        INSERT INTO memories
+        (
+            user_message,
+            assistant_message,
+            embedding
+        )
+        VALUES (?, ?, ?)
+        """,
+        (fact, "", json.dumps(embedding))
+    )
+
+    connection.commit()
+    connection.close()
 
 # ##############################################################################################################################
