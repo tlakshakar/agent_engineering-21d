@@ -107,6 +107,8 @@ def save_memory(user_message, assistant_message):
 # ##############################################################################################################################
 
 # Define function to search memories by semantic similarity
+# It finds old saved facts that are related in meaning to what the user just typed. It is the agent's "do I remember anything about this?" step.
+# This method compares meaning, so those two sentences count as related.
 def search_semantic_memories(
     query,          # Query text to search for
     top_k=3,        # Maximum number of top results to return
@@ -146,6 +148,7 @@ def search_semantic_memories(
         )
 
         # Calculate similarity score between query and stored memory
+        # Cosine similarity measures how close two lists of numbers point in the same direction. The result is a score, where higher means more similar in meaning.
         score = cosine_similarity(
             query_embedding,
             memory_embedding

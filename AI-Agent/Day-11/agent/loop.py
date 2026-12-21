@@ -147,7 +147,7 @@ async def run_agent_loop(
     
 
     if planned_tasks:
-        print(f"\nSaving tasks to state...")
+        print(f"\nAdding tasks to state...")
         for task in planned_tasks:
             
             # Adding tasks to state/notebook
