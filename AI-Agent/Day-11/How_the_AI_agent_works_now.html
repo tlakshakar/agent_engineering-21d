@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>How the AI agent works now (with memory)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fbfaf7;--cd:#fff;--tx:#1f2328;--mu:#666b72;--ln:#dedcd5;--ac:#185FA5;--acb:#E6F1FB;--ok:#3B6D11;--okb:#EAF3DE;--wn:#854F0B;--wnb:#FAEEDA;--er:#A32D2D;--erb:#FCEBEB;--ai:#534AB7;--aib:#EEEDFE;--nb:#f1efe9;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1c1b;--cd:#262625;--tx:#ececea;--mu:#a3a39e;--ln:#43433f;--ac:#85B7EB;--acb:#0C447C;--ok:#97C459;--okb:#27500A;--wn:#EF9F27;--wnb:#412402;--er:#F09595;--erb:#501313;--ai:#AFA9EC;--aib:#26215C;--nb:#30302d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1c1b;--cd:#262625;--tx:#ececea;--mu:#a3a39e;--ln:#43433f;--ac:#85B7EB;--acb:#0C447C;--ok:#97C459;--okb:#27500A;--wn:#EF9F27;--wnb:#412402;--er:#F09595;--erb:#501313;--ai:#AFA9EC;--aib:#26215C;--nb:#30302d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:22px;font-weight:600;margin:0 0 4px}
+.sub{color:var(--mu);margin:0 0 14px}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:10px;padding:14px 16px;margin:0 0 12px}
+.lb{font-size:13px;color:var(--mu);margin:0 0 4px;display:block}
+input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:9px 11px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)}
+button{font:inherit;padding:8px 14px;border:1px solid var(--ln);border-radius:8px;background:var(--cd);color:var(--tx);cursor:pointer}
+button:hover{border-color:var(--mu)}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--cd)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chips button{font-size:13px;padding:4px 10px;border-radius:99px}
+.err{color:var(--wn);font-size:13px;min-height:18px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px}
+.tl{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--ln);border-radius:8px;padding:6px 9px;font-size:13px;cursor:pointer}
+.tl b{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:500;display:block}
+.tl small{color:var(--mu)}
+.tl.used{border-color:var(--ok);background:var(--okb)}
+.tl.off{opacity:.6}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.who{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;margin:0 0 6px}
+.who.ai{background:var(--aib);color:var(--ai)}
+.who.code{background:var(--nb);color:var(--mu)}
+.who.db{background:var(--okb);color:var(--ok)}
+.ttl{font-weight:600;font-size:16px;margin:0 0 4px}
+.ai-box{background:var(--aib);border-radius:8px;padding:8px 11px;margin-top:8px}
+pre{font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;margin:0}
+.nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 12px}
+.nd{border:1px solid var(--ln);border-radius:10px;padding:8px 10px;background:var(--cd);transition:background .2s,border-color .2s}
+.nd b{display:block;font-weight:600;font-size:14px}
+.nd small{color:var(--mu);font-size:12px}
+.nd.on{background:var(--acb);border-color:var(--ac)}
+.pg{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 12px}
+.pg span{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--nb);color:var(--mu)}
+.pg span.on{background:var(--ac);color:var(--cd)}
+.pg span.dn{background:var(--okb);color:var(--ok)}
+.tk{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.tk span{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--nb);color:var(--mu)}
+.tk span.completed{background:var(--okb);color:var(--ok)}
+.tk span.unsupported{background:var(--wnb);color:var(--wn)}
+.tk span.failed{background:var(--erb);color:var(--er)}
+.r{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;padding:5px 8px;border-radius:6px}
+.r.ch{background:var(--acb)}
+.k{font:12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--mu)}
+.r.ch .k{color:var(--ac);font-weight:600}
+.meta{font-size:13px;color:var(--mu);margin:0 0 8px}
+.hint{font-size:13px;color:var(--mu);margin-top:10px}
+.acts,.hist{margin:6px 0 0;padding-left:22px;font-size:14px}
+.acts li{margin:2px 0}
+.hist>li{margin:0 0 10px}
+.hist ul{margin:2px 0 0;padding-left:18px;color:var(--mu);font-size:13px}
+.hist li.mu{color:var(--mu)}
+@media(max-width:520px){.r{grid-template-columns:1fr;gap:0}}
+</style></head>
+<body><div class="wrap">
+<h1>How the AI agent works now</h1>
+<p class="sub">Type a request, press Start, then keep pressing Next step. Everything runs in your browser. Simple rules play the AI and the memory database, so no real AI is called. This version matches your latest code: long-term memory, failed tasks, the +2 step buffer, fetch-first task splitting and answer rules that stop false claims.</p>
+
+<div class="card">
+<label class="lb" for="req">Your request</label>
+<input id="req" type="text" value="Read missing_notes.txt, calculate 10 plus 20 and send an email to Priya">
+<div class="chips" id="ex"></div>
+<div class="err" id="err"></div>
+<span class="lb">Tools on the server (tick to switch on)</span>
+<div class="tools" id="tools"></div>
+<div class="hint">Try this: run "My name is Tanuj and I prefer short answers", then run "What is my name?" and watch the memory get used. Or run the first example to see a failed and an unsupported task.</div>
+<div class="btns"><button class="pri" id="go">Start</button><button id="auto">Auto-play</button><button id="rst">Reset</button></div>
+</div>
+
+<div class="pg" id="pg"></div>
+
+<div class="card" aria-live="polite">
+<span class="who code" id="who">Waiting</span>
+<div class="ttl" id="ttl">Nothing has happened yet</div>
+<div id="why">Press Start to send your request to the agent.</div>
+<div class="ai-box" id="aiw" style="display:none"><span class="lb" id="ail">The AI model replied with</span><pre id="ai"></pre></div>
+<div id="acw" style="display:none;margin-top:10px"><span class="lb">Actions taken in this step</span><ol class="acts" id="acts"></ol></div>
+</div>
+
+<div class="nodes">
+<div class="nd" id="n-dec"><b>Task splitter</b><small>AI: request to tasks</small></div>
+<div class="nd" id="n-loop"><b>Loop</b><small>The boss, runs the steps</small></div>
+<div class="nd" id="n-plan"><b>Planner</b><small>AI: picks task and tool</small></div>
+<div class="nd" id="n-tools"><b>Tools server</b><small>Does the real work</small></div>
+<div class="nd" id="n-state"><b>State</b><small>The notebook</small></div>
+<div class="nd" id="n-mem"><b>Memory database</b><small>Long-term facts</small></div>
+<div class="nd" id="n-ans"><b>Answer writer</b><small>AI: final reply</small></div>
+<div class="nd" id="n-ext"><b>Memory extractor</b><small>AI: what to remember</small></div>
+</div>
+
+<div class="card">
+<div class="meta" id="meta">The state does not exist yet.</div>
+<div class="tk" id="tk"></div>
+<div id="rows"></div>
+</div>
+<div class="card"><span class="lb">Memory database (saved facts, kept while this page stays open)</span><pre id="db"></pre></div>
+<div class="card"><div class="ttl">Step history</div><div class="meta">Every action taken so far, step by step.</div><ol class="hist" id="hist"></ol></div>
+</div>
+<script>
+var TOOLS=[["read_File","Reads a text file"],["calculate","Adds, subtracts, multiplies, divides"],["current_time","Gives the date and time"],["check_even_number","Says even or odd"],["roll_dice","Rolls a dice, 1 to 6"],["generate_password","Makes a random password"],["send_email","Sends an email (not on the real server)"]];
+var on={read_File:1,calculate:1,current_time:1,check_even_number:1,roll_dice:1,generate_password:1,send_email:0};
+var EX=["Read missing_notes.txt, calculate 10 plus 20 and send an email to Priya","Generate a 16-character password and roll a dice","Read shopping_list.txt and check whether 7 is even","Explain what a regression test is","My name is Tanuj and I prefer short answers","What is my name?"];
+var KEYS=["user_request","tasks","current_task","current_step","max_steps","actions","observations","results","memories","finished","final_answer","unsupported_tasks"];
+var PH=["Split","Create state","Recall memory","Plan and run","Answer","Remember"];
+var DB=["User is a QA Architect who is learning Playwright","User is learning Python basics"];
+var H=[],S=null,phase="idle",req="",tasks0=[],maxs=0,dec=null,view=null,used=null,got={},timer=null,pi=-1,fact="";
+function $(i){return document.getElementById(i)}
+function split(r){r=r.replace(/\s+and\s+(\w+\s+)?(attachments?|attach)\b/i," with $1$2");var p=r.replace(/[.!?]+$/,"").split(/\s*(?:,|;|\bthen\b|\band\b)\s*/i).map(function(x){return x.trim()}).filter(Boolean);return p.length?p.map(function(x){return x.charAt(0).toUpperCase()+x.slice(1)}):[r]}
+function fetchFirst(a){var o=[];a.forEach(function(t){if(/\b(send|e-?mail)\b/i.test(t)&&/\b(time|date)\b/i.test(t)&&on.current_time&&!o.some(function(x){return/^get the current/i.test(x)}))o.push("Get the current time");o.push(t)});return o}
+function decomp(r){if(/^(hi|hello|hey)\b|^my name is|^i (am|like|prefer|live|work)|what is my|^(what|why|explain|how)\b/i.test(r.trim())&&!/(time|date|dice|roll|password|\.txt|calculate|plus|minus|even|odd|email|send)/i.test(r))return[];return fetchFirst(split(r))}
+function pick(task){var t=task.toLowerCase(),m,c;
+if(/e-?mail|\bsend\b/.test(t)){m=task.match(/to (\w+)/i);c={tool:"send_email",args:{to:m?m[1]:"someone"}}}
+else if(/password/.test(t)){m=t.match(/(\d+)[- ]?char/);c={tool:"generate_password",args:m?{length:+m[1]}:{}}}
+else if(/dice|roll/.test(t))c={tool:"roll_dice",args:{}};
+else if(/time|date|clock/.test(t))c={tool:"current_time",args:{}};
+else if(/\beven\b|\bodd\b/.test(t)){m=t.match(/(\d+)/);c={tool:"check_even_number",args:m?{number:+m[1]}:{}}}
+else if(/calculate|plus|minus|times|multipl|divid/.test(t)){m=t.match(/(\d+)\s*(plus|\+|minus|-|times|\*|multiplied by|divided by|\/)\s*(\d+)/);c={tool:"calculate",args:m?{a:+m[1],b:+m[3],operation:m[2]}:{}}}
+else if(/read|\.txt/.test(t)){m=task.match(/([\w.-]+\.\w+)/);c={tool:"read_File",args:m?{filename:m[1]}:{}}}
+return c&&on[c.tool]?c:null}
+function run(tool,a){var p=function(n){return String(n).padStart(2,"0")};
+if(tool==="current_time"){var d=new Date();return p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+d.getFullYear()+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())}
+if(tool==="roll_dice")return String(1+Math.floor(Math.random()*6));
+if(tool==="generate_password"){var n=a.length||12,c="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%&*+-=?@",s="";for(var i=0;i<n;i++)s+=c.charAt(Math.floor(Math.random()*c.length));return s}
+if(tool==="check_even_number")return a.number===undefined?"Error: no number given.":a.number+" is an "+(a.number%2===0?"even":"odd")+" number.";
+if(tool==="calculate"){if(a.a===undefined)return"Error: could not read two numbers.";var o=a.operation,x=a.a,y=a.b;if(/plus|\+/.test(o))return String(x+y);if(/minus|-/.test(o))return String(x-y);if(/divid|\//.test(o))return y===0?"Error: Division by zero is not allowed.":String(x/y);return String(x*y)}
+if(tool==="read_File"){var f=a.filename||"(no file name)";return f==="shopping_list.txt"?"Shopping List\n- Milk\n- Eggs\n- Bread":"Error: "+f+" not exist."}
+if(tool==="send_email")return"Email sent to "+a.to+" (simulated)";return"Error"}
+function words(s){return s.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(function(w){return w.length>3})}
+function recall(q){var qw=words(q),out=[];DB.forEach(function(m){var n=words(m).filter(function(w){return qw.indexOf(w)>=0}).length;if(n){out.push({memory:m,score:Math.min(.95,.25+.2*n).toFixed(2)})}});out.sort(function(a,b){return b.score-a.score});return out.slice(0,3)}
+function allDone(){return S.tasks.every(function(t){return t.status!=="pending"})}
+function setSt(task,st){S.tasks.forEach(function(t){if(t.task===task)t.status=st})}
+function st(){return S.tasks.filter(function(t){return t.status==="pending"})}
+function start(){req=$("req").value.trim();if(!req){$("err").textContent="Type a request first, or pick an example.";return false}
+$("err").textContent="";tasks0=decomp(req);maxs=tasks0.length?tasks0.length+2:5;got={};used=null;fact="";
+view={t:"The AI splits your request into tasks",who:"ai",x:tasks0.length?"The request goes to the AI model, which replies with a short to-do list. Here a simple rule plays the AI: it splits on commas, the word and, and the word then. If a job needs a value a tool can give (such as the time for an email), that lookup becomes its own task first.":"The AI is told to return NONE for greetings, personal facts, questions about memory and general knowledge questions. Your request looks like one of these, so there are no tasks.",ai:tasks0.length?tasks0.join("\n"):"NONE",ail:"The AI model replied with",nodes:["dec"],ch:[],a:["Loop calls decompose_task(request)","The request is sent to the AI model","The reply is cleaned line by line. NONE is dropped",tasks0.length+" task(s) found","max_steps will be "+(tasks0.length?tasks0.length+" tasks + 2 = "+maxs:"5 (the default when there are no tasks)")]};phase="create";pi=0;return true}
+function stepCreate(){S={user_request:req,tasks:[],current_task:null,current_step:0,max_steps:maxs,actions:[],observations:[],results:[],memories:[],finished:false,final_answer:"",unsupported_tasks:[]};
+tasks0.forEach(function(t){S.tasks.push({task:t,status:"pending"})});pi=1;
+view={t:"The loop creates the notebook (state)",who:"code",x:"It saves your request and every task as pending. max_steps is "+maxs+", so the loop can never run forever. The extra 2 steps leave room for one wasted round.",ai:"",nodes:["loop","state"],ch:["user_request","tasks","max_steps"],a:["create_state(request, "+maxs+") builds the empty notebook","add_task() is called "+tasks0.length+" time(s), each as pending","The notebook also has an empty memories list, ready for older facts"]};phase="recall"}
+function stepRecall(){var m=recall(req);m.forEach(function(x){S.memories.push(x)});pi=2;
+view={t:"The loop looks for older memories",who:"db",x:"The request is turned into numbers (an embedding) by a local model. Every saved fact is compared with it, and the closest matches (at most 3, with a score of 0.20 or more) are copied into the notebook. Here a simple word match plays the embedding model."+(m.length?"":" Nothing matched this time."),ai:"",nodes:["loop","mem","state"],ch:["memories"],a:["search_semantic_memories(request, top_k=3) is called","The request is embedded with nomic-embed-text on local Ollama","Each saved fact is scored by cosine similarity",m.length+" fact(s) scored 0.20 or more","add_memory() copies them into state[\"memories\"]"]};phase="plan"}
+function stepPlan(){var r="Round "+(S.current_step+1)+": ";used=null;pi=3;
+if(S.current_step>=S.max_steps){dec={k:"limit"};view={t:"The step limit is reached",who:"code",x:"current_step equals max_steps, so can_continue() is False and the while loop ends. After the loop a fallback still writes an answer for what was done.",ai:"",nodes:["loop"],ch:[],a:["can_continue() is False: step "+S.current_step+" of "+S.max_steps,"The while loop ends","The code after the loop sees finished is False, so it calls format_answer(state)"]};phase="answer";return}
+if(allDone()){dec={k:"alldone"};view={t:r+"no task is pending",who:"code",x:S.tasks.length?"Completed, failed and unsupported all count as done, so the loop skips the planner and goes straight to the final answer.":"There are no tasks at all, and an empty list counts as all done. So the loop goes straight to the final answer.",ai:"",nodes:["loop","state"],ch:[],a:["can_continue() is True","all_tasks_completed() is True (nothing is pending)","The planner is skipped","format_answer(state) is called next"]};phase="answer";return}
+var p=st(),task=p[0].task,c=pick(task),b=["can_continue() is True: step "+S.current_step+" is below "+S.max_steps,"all_tasks_completed() is False","planner(state, tools) sends the notebook and the tool list to the AI"];
+if(c){dec={k:"tool",task:task,tool:c.tool,args:c.args};view={t:r+"the planner asks the AI what to do next",who:"ai",x:"The AI looks at the pending tasks and the tool list, and picks one task and one tool. Nothing has run yet.",ai:"TASK: "+task+"\nTOOL: "+c.tool+(Object.keys(c.args).length?"\nARGS: "+JSON.stringify(c.args):""),ail:"The AI model replied with",nodes:["loop","plan"],ch:[],a:b.concat(["The AI replies with TASK, TOOL"+(Object.keys(c.args).length?" and ARGS":""),"parse_decision() splits the reply into task, tool and args"])}}
+else{dec={k:"unsup",task:task};view={t:r+"the planner asks the AI what to do next",who:"ai",x:"The AI looked through the tool list. No switched-on tool can do this task, so it answers UNSUPPORTED instead of guessing.",ai:"UNSUPPORTED: "+task,ail:"The AI model replied with",nodes:["loop","plan"],ch:[],a:b.concat(["The AI replies UNSUPPORTED: "+task,"The loop sees the UNSUPPORTED prefix"])}}
+phase="apply"}
+function stepApply(){var d=dec,n=S.current_step;
+if(d.k==="tool"){S.current_task=d.task;var o=run(d.tool,d.args);used=d.tool;got[d.task]=o;S.actions.push(d.tool);S.observations.push({step:n,action:d.tool,observation:o});S.results.push(o);
+var ok=o.toLowerCase().indexOf("error")!==0;if(ok)setSt(d.task,"completed");else{setSt(d.task,"failed");S.results.push("Task '"+d.task+"' failed. Do not retry it.")}S.current_step++;
+view={t:"The loop runs the tool and saves the result",who:"code",x:"The tool "+d.tool+" ran on the server and returned: "+o.split("\n")[0]+". "+(ok?"The task is marked completed.":"The result starts with Error, so the task is marked failed and will not be retried.")+" Then 1 is added to current_step.",ai:"",nodes:["loop","tools","state"],ch:["current_task","actions","observations","results","tasks","current_step"],a:["current_task is set to "+d.task,"execute_action() calls "+d.tool+" with "+JSON.stringify(d.args),"The server returns: "+o.split("\n")[0],"add_action() saves the tool name","record_observation(step "+n+") saves the result","add_result() saves the result text",ok?"complete_task() marks the task completed":"complete_task() marks the task failed, and a 'do not retry' note is added to results","next_step() moves current_step from "+n+" to "+S.current_step]};phase="plan"}
+else{S.unsupported_tasks.push(d.task);S.results.push("No tool is available for '"+d.task+"'.");setSt(d.task,"unsupported");S.current_step++;
+view={t:"The loop marks the task as unsupported",who:"code",x:"No tool runs. The loop saves a note in results, adds the task to unsupported_tasks and marks it unsupported. The final answer will try to handle it from the AI's own knowledge. Then 1 is added to current_step.",ai:"",nodes:["loop","state"],ch:["unsupported_tasks","results","tasks","current_step"],a:["complete_task() sets the status to unsupported","The task is added to unsupported_tasks","add_result() saves: No tool is available for it","No tool runs, so actions and observations do not change","next_step() moves current_step from "+n+" to "+S.current_step]};phase="plan"}}
+function stepAnswer(){pi=4;var L,useMem=!S.actions.length,m=S.memories.map(function(x){return x.memory});
+var ctx=useMem&&m.length?"\n(Background memory given to the AI as context only: "+m.join("; ")+")":"";
+if(!S.tasks.length)L="(Chat-style request. The AI replies naturally to what you said.)"+ctx;
+else L=S.tasks.map(function(t){if(t.status==="completed")return"- "+t.task+": "+got[t.task];if(t.status==="failed")return"- "+t.task+": could not be done. "+got[t.task];if(t.status==="unsupported")return/\b(send|e-?mail|save|delete|book)\b/i.test(t.task)?"- "+t.task+": not done. It needs an action in the outside world, so the AI says it was not done (and never says it was sent).":"- "+t.task+": the AI does this part itself from its own knowledge.";return"- "+t.task+": not done (step limit reached)."}).join("\n")+ctx;
+S.final_answer=L;S.finished=true;
+view={t:"The AI writes the final answer",who:"ai",x:"The whole notebook goes to the AI with rules: answer every part in order, show real results, mention a failure once, never claim an action that did not happen, and count a result only for the task it was run for (a time looked up for an email does not mean the email was sent). Memories are passed in only when no tool ran. Here a simple rule plays the AI.",ai:L,ail:"Final answer",nodes:["ans","state"],ch:["final_answer","finished"],a:["format_answer(state) sends the notebook to the AI",useMem?"No tool ran, so background memories are included as context only":"A tool ran, so memories are left out","The AI writes the reply, using each result only for its own task","finish() saves it in final_answer","finished is set to True"]};phase="remember"}
+function stepRemember(){pi=5;var f=/\b(my name is|i am|i'm|i like|i prefer|i work|i live)\b/i.test(req)&&!tasks0.length;fact=f?"User: "+req.replace(/[.!?]+$/,""):"NONE";if(f)DB.push(fact);
+view={t:"The AI decides what is worth remembering",who:"ai",x:f?"The request and answer go to the AI, which finds a lasting fact about you. It is embedded and saved in the memory database, so a later run can find it.":"The request and answer go to the AI, which finds nothing lasting. One-off requests, times, calculations, tool results and passwords are never saved, so it replies NONE and nothing is stored.",ai:fact,ail:"The AI model replied with",nodes:["ext","mem"],ch:[],a:["persist_relevant_memory() calls extract_memory(request, answer)","The AI replies: "+(f?"a fact to keep":"NONE"),f?"save_semantic_memory() embeds the fact and inserts it into memory.db":"Nothing is saved","The run ends and the final answer is printed"]};phase="done"}
+function fv(v){if(v===null)return"None";if(v===true)return"True";if(v===false)return"False";if(typeof v==="number")return String(v);if(typeof v==="string")return v===""?'""':JSON.stringify(v);if(Array.isArray(v)){if(!v.length)return"[]";return"[\n"+v.map(function(x){return"  "+JSON.stringify(x)}).join(",\n")+"\n]"}return JSON.stringify(v)}
+function draw(){var v=view||{t:"Nothing has happened yet",who:"code",x:"Press Start to send your request to the agent.",ai:"",nodes:[],ch:[]};
+var W={ai:"AI model",code:"Plain code",db:"Memory database"};$("who").className="who "+v.who;$("who").textContent=view?W[v.who]:"Waiting";
+$("ttl").textContent=(view?"Step "+H.length+": ":"")+v.t;$("why").textContent=v.x;
+$("aiw").style.display=v.ai?"block":"none";$("ai").textContent=v.ai;$("ail").textContent=v.ail||"";
+["dec","loop","plan","tools","state","mem","ans","ext"].forEach(function(n){$("n-"+n).className="nd"+(v.nodes.indexOf(n)>=0?" on":"")});
+$("pg").innerHTML="";PH.forEach(function(p,i){var s=document.createElement("span");s.textContent=p;s.className=phase==="done"||i<pi?"dn":(i===pi&&view?"on":"");$("pg").appendChild(s)});
+var rows=$("rows");rows.innerHTML="";var tk=$("tk");tk.innerHTML="";
+if(!S)$("meta").textContent="The state does not exist yet."+(view?" It is created in the next step.":"");
+else{$("meta").textContent="State: step "+S.current_step+" of "+S.max_steps+" used. Highlighted rows changed in the last step.";
+S.tasks.forEach(function(t){var s=document.createElement("span");s.className=t.status;s.textContent=t.task+" : "+t.status;tk.appendChild(s)});
+KEYS.forEach(function(k){var r=document.createElement("div");r.className="r"+(v.ch.indexOf(k)>=0?" ch":"");var a=document.createElement("div");a.className="k";a.textContent=k;var b=document.createElement("pre");b.textContent=fv(S[k]);r.appendChild(a);r.appendChild(b);rows.appendChild(r)})}
+$("db").textContent=DB.map(function(x,i){return(i+1)+". "+x}).join("\n");
+var ac=$("acts");ac.innerHTML="";var al=v.a||[];$("acw").style.display=al.length?"block":"none";al.forEach(function(x){var li=document.createElement("li");li.textContent=x;ac.appendChild(li)});
+var hs=$("hist");hs.innerHTML="";if(!H.length){var e0=document.createElement("li");e0.className="mu";e0.textContent="No steps yet.";hs.appendChild(e0)}
+H.forEach(function(h){var li=document.createElement("li");var b=document.createElement("b");b.textContent=h.t+" ("+W[h.who].toLowerCase()+")";li.appendChild(b);var u=document.createElement("ul");h.a.forEach(function(x){var q=document.createElement("li");q.textContent=x;u.appendChild(q)});li.appendChild(u);hs.appendChild(li)});
+TOOLS.forEach(function(t){$("t-"+t[0]).className="tl"+(on[t[0]]?"":" off")+(used===t[0]?" used":"")});
+$("go").textContent=phase==="idle"?"Start":phase==="done"?"Finished":"Next step";$("go").className=phase==="done"?"":"pri"}
+function next(){if(phase==="done")return;if(phase==="idle"){if(!start())return}else if(phase==="create")stepCreate();else if(phase==="recall")stepRecall();else if(phase==="plan")stepPlan();else if(phase==="apply")stepApply();else if(phase==="answer")stepAnswer();else stepRemember();
+H.push({t:view.t,who:view.who,a:view.a});if(phase==="done"&&timer)stopAuto();draw()}
+function stopAuto(){clearInterval(timer);timer=null;$("auto").textContent="Auto-play"}
+function reset(){stopAuto();H=[];S=null;phase="idle";view=null;used=null;dec=null;got={};pi=-1;draw()}
+$("go").onclick=function(){if(timer)stopAuto();next()};
+$("auto").onclick=function(){if(timer){stopAuto();return}if(phase==="done")reset();$("auto").textContent="Pause";next();timer=setInterval(next,1800)};
+$("rst").onclick=reset;
+EX.forEach(function(e){var b=document.createElement("button");b.textContent=e;b.onclick=function(){$("req").value=e;reset()};$("ex").appendChild(b)});
+TOOLS.forEach(function(t){var l=document.createElement("label");l.id="t-"+t[0];var c=document.createElement("input");c.type="checkbox";c.checked=!!on[t[0]];c.onchange=function(){on[t[0]]=c.checked?1:0;draw()};var d=document.createElement("div");d.innerHTML="<b></b><small></small>";d.firstChild.textContent=t[0];d.lastChild.textContent=t[1];l.appendChild(c);l.appendChild(d);$("tools").appendChild(l)});
+draw();
+</script></body></html>
