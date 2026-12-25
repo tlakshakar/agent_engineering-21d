@@ -1,122 +1,227 @@
-from chunker import create_chunks
-from embeddings import (
-    embed_chunks,
-    create_embedding
+# Purpose: Orchestrates building the RAG store and running hybrid retrieval followed by re-ranking.
+
+from typing import Any
+from chunker import create_chunks  # Import text chunking function.
+from embeddings import (  # Import embedding functions.
+    embed_chunks,  # Embeds a list of chunks.
+    create_embedding,  # Embeds a single text string (such as a query).
 )
 
-from chroma_store import (
-    add_chunks,
-    search as chroma_search
+from chroma_store import (  # Import ChromaDB storage and search functions.
+    add_chunks,  # Saves embedded chunks to ChromaDB.
+    search as chroma_search,  # Searches ChromaDB vectors (aliased as chroma_search).
 )
 
-from retriever import keyword_score
-from reranker import rerank
+from retriever import keyword_score  # Import keyword matching score function.
+from reranker import rerank  # Import LLM re-ranking function.
 
-
+# Define a function to chunk, embed, and store a document's text.
 def build_rag(
-    text,
-    source
+    text,  # Raw text content of the document.
+    source,  # Name or identifier of the document.
 ):
-
+    # Split the document text into overlapping chunks.
     chunks = create_chunks(
-        text,
-        source=source,
-        chunk_size=200,
-        overlap=50
+        text,  # Input text.
+        source=source,  # Document source name.
+        chunk_size=200,  # 200 words per chunk.
+        overlap=50,  # 50 words of overlap between chunks.
     )
 
-    embedded_chunks = embed_chunks(
-        chunks
+    embedded_chunks = embed_chunks(  # Generate embedding vectors for every chunk.
+        chunks  # List of chunks created above.
     )
 
-    add_chunks(
-        embedded_chunks
+    add_chunks(  # Store the embedded chunks in ChromaDB.
+        embedded_chunks  # List of chunks with embeddings.
     )
 
-    return embedded_chunks
+    return embedded_chunks  # Return the list of embedded chunks.
 
 
-def retrieve(
-    query,
-    top_k=5
+
+# =======================================================
+# SEMANTIC & KEYWORD SEARCH
+# RE-RANK BY LLM
+# =======================================================
+
+def retrieve(  # Define a function to retrieve candidates from ChromaDB, score them, and re-rank.
+    query,  # User's search query.
+    top_k=5,  # Number of semantic results to fetch and candidates to keep (default 5).
 ):
 
-    query_embedding = create_embedding(
-        query
+    query_embedding = create_embedding(  # Convert the query into an embedding vector.
+        query  # User query string.
     )
+    
+    # =======================================================
+    # SEMANTIC SEARCH
+    # =======================================================
 
-    semantic_results = chroma_search(
-        query_embedding,
-        top_k=top_k
+    # chroma_search() - that step is doing semantic search.
+    # 
+    # find and retrieve the top_k stored document chunks in ChromaDB whose embedding vectors are closest (most similar) to a user's query embedding vector
+    semantic_results: Any = chroma_search(  # Query ChromaDB for nearest matching chunks.
+        query_embedding,  # Query vector.
+        top_k=top_k,  # Number of results to retrieve from ChromaDB.
     )
+    
+    # {
+        #     "ids": [
+        #         ["python.txt_0", "python.txt_1", "python.txt_14", .....]
+        #     ],
+        #     "documents": [
+        #         [
+        #           "Python Programming Language Introduction to Python Python is a high-level, .....",
+        #           "Features of Python Python has simple and readable syntax, supports procedural, object-oriented, and ......",
+        #           "Python for AI Development Python provides powerful libraries .....",
+        #           "Python Variables and Data Types A variable is a name that refers to a value. Python automatically .....",
+        #           "Python in Software Development Python is used to build websites, APIs, and applications. Django and Flask are popular ....."
+        #         ]
+        #     ],
+        #     "metadatas": [
+        #         [
+        #           {
+        #             "source": "python.txt",
+        #             "chunk_id": 0
+        #           },
+        #           {
+        #             "chunk_id": 1,
+        #             "source": "python.txt"
+        #           },
+        #           {
+        #             "source": "python.txt",
+        #             "chunk_id": 14
+        #           },
+        #           {
+        #             "chunk_id": 2,
+        #             "source": "python.txt"
+        #           },
+        #           {
+        #             "chunk_id": 13,
+        #             "source": "python.txt"
+        #           }
+        #         ]
+        #     ],
+        #     "distances": [
+        #         [
+        #           0.48257020115852356,
+        #           0.5545171499252319,
+        #           0.6299151182174683,
+        #           0.6408882147216797,
+        #           0.6490368247032166
+        #         ]
+        #     ]
+    # }
 
-    candidates = []
+    candidates = []  # List to hold candidate chunks with computed scores.
 
-    documents = (
-        semantic_results["documents"][0]
-    )
+    # Extract document texts for the first (and only) query from ChromaDB's nested list.
+    documents = (semantic_results["documents"][0])  # List of matched chunk texts.
 
-    metadatas = (
-        semantic_results["metadatas"][0]
-    )
+    # Extract metadata dictionaries for the first query.
+    metadatas = (semantic_results["metadatas"][0])  # List of metadata dicts containing source and chunk_id.
 
-    distances = (
-        semantic_results["distances"][0]
-    )
+    # Extract distance values for the first query.
+    distances = (semantic_results["distances"][0])  # List of distances from the query vector.
 
-    for i in range(len(documents)):
+    for i in range(len(documents)):  # Loop through each retrieved candidate by index.
 
-        text = documents[i]
+        text = documents[i]  # Get the chunk text at index i.
+        metadata = metadatas[i]  # Get the chunk metadata at index i.
+        distance = distances[i]  # Get the distance value at index i.
 
-        metadata = metadatas[i]
+        # Convert distance into a similarity score between 0 and 1 (smaller distance = higher score).
+        semantic = 1 / (1 + distance)  # Denominator is 1 plus the distance.
+        
+        # =======================================================
+        # KEYWORD SEARCH
+        # =======================================================
 
-        distance = distances[i]
-
-        semantic = 1 / (
-            1 + distance
+        keyword = keyword_score(  # Compute keyword overlap score between the query and chunk text.
+            query,  # User query.
+            text,  # Chunk text.
         )
 
-        keyword = keyword_score(
-            query,
-            text
-        )
-
-        combined = (
-            0.7 * semantic
-            +
-            0.3 * keyword
-        )
-
-        candidates.append({
-            "text": text,
-            "source": metadata["source"],
-            "chunk_id": metadata["chunk_id"],
-            "semantic_score": semantic,
-            "keyword_score": keyword,
-            "combined_score": combined
+        combined = (  # Compute a weighted hybrid score combining semantic and keyword scores.
+            0.7 * semantic  # 70% weight on semantic score.
+                +           # Add the two weighted scores.
+            0.3 * keyword   # 30% weight on keyword score.
+        ) #  -->  0.5943215222111153
+        
+        candidates.append({  # Add candidate chunk and all its scores to the candidates list.
+            "text": text,  # Chunk text.
+            "source": metadata["source"],  # Source document name from metadata.
+            "chunk_id": metadata["chunk_id"],  # Chunk ID from metadata.
+            "semantic_score": semantic,  # Converted semantic score.
+            "keyword_score": keyword,  # Keyword score.
+            "combined_score": combined,  # Combined hybrid score.
         })
 
-    candidates.sort(
-        key=lambda item:
-        item["combined_score"],
-        reverse=True
+    candidates.sort(  # Sort candidates in place.
+        key=lambda item:  # Sort using each candidate's 'combined_score'.
+        item["combined_score"],  # Combined score value.
+        reverse=True,  # Highest combined score first.
     )
 
-    candidates = candidates[:top_k]
-    print(                "\nRetrieved Sources Candidates:"
-            )
+    candidates = candidates[:top_k]  # Keep at most 'top_k' candidates.
+    print("\nRetrieved Sources Candidates:")
     
-    for candidate in candidates:
-    
-        print(
-                    f"- "
-                    f"{candidate['source']} "
-                    f"(chunk "
-                    f"{candidate['chunk_id']})"
-                )
-    
-    return rerank(
-        query,
-        candidates,
-        top_k=3
+    # [
+    #     {
+    #         'text': 'Python is a high-level, general-purpose programming language known for its ....',
+    #         'source': 'python.txt',
+    #         'chunk_id': 0,
+    #         'semantic_score': 0.6585545555396887,
+    #         'keyword_score': 0.4444444444444444,
+    #         'combined_score': 0.5943215222111153
+    #     },
+    #     {
+    #         'text': 'Python in Software Development: Python is used to build websites, APIs, and ....',
+    #         'source': 'python.txt',
+    #         'chunk_id': 13,
+    #         'semantic_score': 0.6233165385181961,
+    #         'keyword_score': 0.3333333333333333,
+    #         'combined_score': 0.5363215769627373
+    #     },
+    #     {
+    #         'text': 'Features of Python: Python has simple syntax, supports procedural, object-oriented, ....',
+    #         'source': 'python.txt',
+    #         'chunk_id': 1,
+    #         'semantic_score': 0.6208406074338498,
+    #         'keyword_score': 0.3333333333333333,
+    #         'combined_score': 0.5345884252036949
+    #     },
+    #     {
+    #         'text': 'Python for AI Development: Python provides libraries for data processing, machine learning, deep ....',
+    #         'source': 'python.txt',
+    #         'chunk_id': 14,
+    #         'semantic_score': 0.6113000030642944,
+    #         'keyword_score': 0.2222222222222222,
+    #         'combined_score': 0.4945766688116727
+    #     },
+    #     {
+    #         'text': 'Python Variables and Data Types: A variable is a name that refers to a .....',
+    #         'source': 'python.txt',
+    #         'chunk_id': 2,
+    #         'semantic_score': 0.5879883417400179,
+    #         'keyword_score': 0.1111111111111111,
+    #         'combined_score': 0.44492517255134584
+    #     }
+    # ]
+    # print(candidates)
+
+    for candidate in candidates:  # Loop through each candidate in 'candidates'.
+
+        print(  # Print the candidate's source file and chunk ID.
+            f"- "  # Bullet prefix.
+            f"{candidate['source']} "  # Source document name.
+            f"(chunk "  # Opening text for chunk ID.
+            f"{candidate['chunk_id']})"  # Chunk ID and closing parenthesis.
+        )
+
+    return rerank(  # Re-rank the candidates using the LLM reranker and return the top 3.
+        query,  # User query.
+        candidates,  # Candidate chunks to re-rank.
+        top_k=3,  # Return the top 3 re-ranked chunks.
     )

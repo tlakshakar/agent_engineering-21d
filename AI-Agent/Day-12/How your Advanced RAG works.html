@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How your Advanced RAG works</title>
+<meta name="claude:search" content="An interactive walkthrough of a Python retrieval-augmented generation app. Step through each method call from main.py, see sample outputs, and try the chunking and keyword scoring yourself.">
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#16263a;--mute:#53657a;--line:#c9d4e0;--acc:#0b6e8f;--hi:#ffd166;--code:#10233a;--codeink:#e4eefb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1a28;--card:#172638;--ink:#e6eef8;--mute:#9db0c6;--line:#2c4158;--acc:#54c2e0;--code:#09121e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1a28;--card:#172638;--ink:#e6eef8;--mute:#9db0c6;--line:#2c4158;--acc:#54c2e0;--code:#09121e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:24px 16px}
+h1{font:700 2rem/1.2 Georgia,serif;margin:0 0 8px}
+h2{font:700 1.35rem Georgia,serif;margin:36px 0 10px}
+h3{margin:0 0 6px;font-size:1.25rem}
+h4{margin:14px 0 4px;color:var(--acc)}
+.grid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;margin-top:20px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}#tree{max-height:240px;overflow:auto}}
+#tree,.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+#tree button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:6px 8px;border-radius:5px;font:14px ui-monospace,Menlo,monospace;cursor:pointer}
+#tree button[aria-current=true]{background:var(--hi);color:#16263a}
+.ctl{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.ctl button{background:var(--acc);color:var(--card);border:0;border-radius:6px;padding:8px 16px;font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hi)}
+pre{background:var(--code);color:var(--codeink);padding:12px;border-radius:6px;overflow-x:auto;font-size:13px;margin:4px 0}
+input{font:inherit;width:100%;padding:8px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink)}
+input[type=range]{padding:0}
+.bar{height:14px;background:var(--acc);border-radius:3px;margin:2px 0 8px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+mark{background:var(--hi)}
+.mute{color:var(--mute)}
+#in li{margin-bottom:4px}code{overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>How your Advanced RAG answers a question</h1>
+<p>RAG means <b>Retrieval-Augmented Generation</b>: first find the relevant pieces of your document, then ask the language model to answer using only those pieces. It is an open-book exam. We do this because the model doesn’t know your private documents, may invent facts, and can’t always fit a whole document in its prompt.</p>
+<p class="mute">Pick a step, or press Play. Outputs are samples: scores come from the comments in your code, and the rest are made up to show the shape. Nothing here runs your Python.</p>
+
+<div class="grid">
+<nav id="tree" aria-label="Call flow"></nav>
+<section class="box" aria-live="polite">
+<div class="mute" id="pos"></div><h3 id="title"></h3>
+<h4>What happens</h4><div id="what"></div>
+<h4>Input</h4><pre id="inp"></pre>
+<h4>Inside the method</h4><ol id="in"></ol>
+<h4>Why we do it</h4><div id="why"></div>
+<h4>Output</h4><p id="type"></p><pre id="out"></pre>
+<div class="ctl"><button id="prev">Back</button><button id="next">Next</button><button id="play">Play</button></div>
+</section></div>
+
+<h2>Try chunking</h2>
+<div class="box"><p>A chunk is a small slice of text. Neighbouring chunks share some words, so an idea cut at a boundary isn’t lost.</p>
+<label>Words in document: <b id="wv"></b><input type="range" id="w" min="100" max="1500" step="50" value="500"></label>
+<label>Chunk size: <b id="sv"></b><input type="range" id="s" min="60" max="400" step="10" value="200"></label>
+<label>Overlap: <b id="ov"></b><input type="range" id="o" min="0" max="50" step="10" value="50"></label>
+<pre id="chunks"></pre></div>
+
+<h2>Try keyword scoring</h2>
+<div class="box"><p>The score is the share of unique question words found in the text. This copies your code, so punctuation stays attached to words.</p>
+<label>Question<input id="q" value="Who developed Python, and when was it first released?"></label>
+<label>Chunk text<input id="t" value="Python was created by Guido van Rossum and it was first released in 1991."></label>
+<p id="kw"></p></div>
+
+<h2>Ideas in plain words</h2>
+<div class="box scroll"><table>
+<tr><th>Idea</th><th>Meaning</th><th>Why it matters</th></tr>
+<tr><td>Embedding</td><td>A list of numbers that captures the meaning of text</td><td>“Who made it?” can match “created by”</td></tr>
+<tr><td>Vector database</td><td>A store that finds the closest number lists (ChromaDB)</td><td>Fast search that is saved on disk</td></tr>
+<tr><td>Semantic search</td><td>Search by meaning</td><td>Works when the wording differs</td></tr>
+<tr><td>Keyword search</td><td>Search by shared words</td><td>Helps with exact names such as <code>__init__</code></td></tr>
+<tr><td>Hybrid score</td><td>0.7 × semantic + 0.3 × keyword</td><td>Uses both signals. In your code it only re-orders semantic results</td></tr>
+<tr><td>Re-ranking</td><td>A model reads each candidate and grades it</td><td>A closer look at a short list</td></tr>
+<tr><td>Grounding</td><td>“Use only this context”</td><td>Reduces made-up answers, but can’t guarantee it</td></tr>
+</table></div>
+
+<h2>Functions the app never calls</h2>
+<div class="box scroll"><table>
+<tr><th>Function</th><th>What it would return</th><th>Use</th></tr>
+<tr><td><code>cosine_similarity(a, b)</code></td><td><code>0.82</code> (closer to 1 means more alike)</td><td>Compare two embeddings by hand</td></tr>
+<tr><td><code>semantic_search(q, chunks)</code></td><td>Top 5 dicts with <code>semantic_score</code></td><td>What ChromaDB now does for you</td></tr>
+<tr><td><code>hybrid_search(q, chunks)</code></td><td>Top 5 dicts with all three scores</td><td>Hybrid search over every chunk</td></tr>
+<tr><td><code>evaluate_retrieval(results, 0)</code></td><td><code>True</code> if chunk 0 is in the results</td><td>Test that retrieval found the right chunk</td></tr>
+</table></div>
+</main>
+<script>
+const S=[
+[0,"main()","main.py","Run the file and Python calls main(). It controls the whole app: prepare the document once, then answer questions in a loop.","One clear starting point.","Building RAG knowledge base..."],
+[1,"read_text()","main.py","Reads documents/python.txt into one long string.","The app needs the raw knowledge before it can search it.",'"Python Programming Language Introduction to Python Python is a high-level..."'],
+[1,"build_rag(text, source)","advanced_rag.py","The preparation stage: cut, convert to numbers, save. It calls the next three steps.","Do the slow work once at start-up, not for every question. (Your code redoes it on every launch.)",'[ {"text": "...", "source": "python.txt", "chunk_id": 0, "embedding": [...]}, ... ]\n# main() ignores this return value'],
+[2,"create_chunks()","chunker.py","Splits the text into pieces of 200 words. Each new piece starts 150 words after the last, so 50 words repeat.","Small pieces are easier to match, and you send the model only what it needs.",'[ {"text": "Python Programming...", "source": "python.txt", "chunk_id": 0},\n  {"text": "...", "source": "python.txt", "chunk_id": 1}, ... ]'],
+[2,"embed_chunks()","embeddings.py","Loops over the chunks and calls create_embedding() on each one, then attaches the result.","Computers compare numbers easily, not meanings.",'create_embedding(chunk_text)\n-> [0.012, -0.045, 0.078, ... ]   # 768 numbers'],
+[2,"add_chunks()","chroma_store.py","Saves text, embedding, ID and metadata into ChromaDB. “Upsert” means update if the ID exists, otherwise insert.","So search is fast and data survives a restart.",'None\n# stored IDs: python.txt_0, python.txt_1, ...'],
+[1,"input()","main.py","Prints “Advanced RAG is ready.” and waits for your question. Typing exit or quit stops the loop.","So you can ask many questions.",'You : Who developed Python, and when was it first released?'],
+[1,"retrieve(query, top_k=5)","advanced_rag.py","Finds the best chunks for the question. It calls the next four steps.","Quality of the answer depends on finding the right text.",'3 best chunks (returned after re-ranking)'],
+[2,"create_embedding(query)","embeddings.py","Turns the question into numbers using the same model as the chunks.","Only vectors from the same model can be compared.",'[0.031, -0.017, 0.052, ... ]   # 768 numbers'],
+[2,"chroma_search()","chroma_store.py","ChromaDB returns the 5 closest chunks. Smaller distance means closer.","A quick first shortlist by meaning.",'{"ids": [["python.txt_0","python.txt_13","python.txt_1","python.txt_14","python.txt_2"]],\n "documents": [[...]], "metadatas": [[...]],\n "distances": [[0.518, 0.604, 0.611, 0.636, 0.701]]}'],
+[2,"keyword_score() + combine","retriever.py","For each candidate: semantic = 1 / (1 + distance), then add the word-match score with 70/30 weights and sort.","Meaning and exact words catch different things.",'chunk  semantic  keyword  combined\n  0      0.659    0.444    0.594\n 13      0.623    0.333    0.536\n  1      0.621    0.333    0.535\n 14      0.611    0.222    0.495\n  2      0.588    0.111    0.445\n\nRetrieved Sources Candidates:\n- python.txt (chunk 0) ...'],
+[2,"rerank(top_k=3)","reranker.py","The LLM grades each of the 5 chunks from 0 to 100, one call each. The top 3 are kept. A reply that isn’t a plain number counts as 0.","The model judges whether the text answers the question, not just looks similar.",'chunk 0  -> 95\nchunk 13 -> 30\nchunk 1  -> 20\nchunk 14 -> 10\nchunk 2  -> 5\nkept: [0, 13, 1]'],
+[1,"print sources","main.py","Shows which chunks will be used.","You can check where the answer came from.",'Retrieved Sources Ranking:\n- python.txt (chunk 0)\n- python.txt (chunk 13)\n- python.txt (chunk 1)'],
+[1,"generate_answer()","generator.py","Joins the 3 chunk texts, adds your question and rules, and sends that prompt to qwen3:1.7b.","The model answers from your document instead of guessing.",'"Python was created by Guido van Rossum and first released in 1991."'],
+[1,"print(answer)","main.py","Shows the answer, then goes back to waiting for the next question.","Closes the loop.",'RAG :\nPython was created by Guido van Rossum and first released in 1991.\n\nYou : ']
+];
+const IN=[
+['DOCUMENT_PATH::was set earlier to documents/python.txt','read_text()::loads the whole file','build_rag()::prepares the knowledge base once','while True::repeats: ask, retrieve(), generate_answer(), print','break::leaves the loop on exit or quit'],
+['Path.read_text(encoding="utf-8")::opens the file, decodes it as UTF-8, closes it and returns one string','If the file is missing::Python raises FileNotFoundError and the app stops'],
+['create_chunks(text, source, 200, 50)::returns a list of chunk dictionaries','embed_chunks(chunks)::returns new dictionaries that also hold "embedding"','add_chunks(embedded_chunks)::writes them to ChromaDB','return embedded_chunks::hands the list back'],
+['words = text.split()::turns the string into a list of words','chunks = [], start = 0, chunk_id = 0::prepares the loop','words[start:start+200]::takes up to 200 words','" ".join(...)::glues them into text again (line breaks are lost)','chunks.append(...)::saves text, source and chunk_id','start += 200 - 50::moves 150 words ahead','while start < len(words)::stops when no words remain'],
+['embedded_chunks = []::empty result list','for chunk in chunks::handles one chunk at a time','create_embedding(chunk["text"])::sends the text to Ollama (nomic-embed-text) on localhost:11434','response.data[0].embedding::picks the vector out of the reply','append({...})::copies text, source, chunk_id and adds the vector'],
+['Four empty lists::documents, embeddings, ids, metadatas','for chunk in chunks::fills all four, keeping the same order','f"{source}_{chunk_id}"::builds an ID such as python.txt_0','collection.upsert(...)::saves everything in one call into ./chroma_db'],
+['input("\\nYou : ")::waits for you to type and press Enter','.strip()::removes spaces at both ends','query.lower() in {"exit","quit"}::checks whether to stop'],
+['create_embedding(query)::question to vector','chroma_search(..., top_k)::5 closest chunks','semantic_results["documents"][0]::[0] means the results for the first (only) question','for i in range(len(documents))::scores each candidate','candidates.sort(reverse=True)::best combined score first','print(...)::lists the candidates','return rerank(query, candidates, top_k=3)::the final 3'],
+['client.embeddings.create(model, input)::calls the local Ollama model','response.data[0].embedding::returns the list of numbers'],
+['query_embeddings=[query_embedding]::wrapped in a list because ChromaDB accepts many questions at once','n_results=top_k::asks for 5 matches','collection.query(...)::compares the vector using an index and returns nested lists, closest first'],
+['1 / (1 + distance)::flips distance into a score, so higher is better','query.lower().split() and set()::unique lowercase question words','text.lower().split() and set()::the same for the chunk','query_words & text_words::words found in both','len(matches) / len(query_words)::fraction from 0 to 1','0.7*semantic + 0.3*keyword::for chunk 0: 0.7×0.659 + 0.3×0.444 = 0.594'],
+['for candidate in candidates::5 separate model calls','prompt = f"""..."""::puts the question and chunk into grading instructions','temperature=0::makes scoring more consistent','.content.strip()::the reply text','float(score_text)::turns "95" into 95.0; on ValueError uses 0','{**candidate, "rerank_score": score}::copies the chunk and adds the score','sort, then scored[:top_k]::keeps the best 3'],
+['for result in results::goes through the 3 chunks','print(f"- ...")::prints source name and chunk_id'],
+['"\\n\\n".join(result["text"] ...)::makes one context block','prompt = f"""..."""::context, then question, then 4 rules','client.chat.completions.create(...)::sends it to qwen3:1.7b','.choices[0].message.content.strip()::extracts the clean answer'],
+['print("\\nRAG :")::prints the label','print(answer)::prints the text','Back to while True::waits for the next question']
+];
+const IO=[
+['No arguments. It uses the file at documents/python.txt','Nothing (None). It runs until you type exit or quit'],
+['path = Path("documents/python.txt")\nencoding = "utf-8"','str: the whole document, stored in text'],
+['text = "Python Programming Language Introduction to Python ..."\nsource = "python.txt"','list of dicts with text, source, chunk_id, embedding'],
+['text = "Python Programming Language ..."\nsource = "python.txt"\nchunk_size = 200\noverlap = 50','list of dicts with text, source, chunk_id'],
+['chunks = [{"text": "Python Programming...", "source": "python.txt", "chunk_id": 0}, ...]','list of dicts: same fields plus embedding'],
+['embedded_chunks = [{"text": "...", "source": "python.txt", "chunk_id": 0, "embedding": [0.012, ...]}, ...]','None. The effect is the data saved in ./chroma_db'],
+['Prompt "You : " and what you type on the keyboard','str, stored in query'],
+['query = "Who developed Python, and when was it first released?"\ntop_k = 5','list of 3 dicts: text, source, chunk_id, semantic_score, keyword_score, combined_score, rerank_score'],
+['text = "Who developed Python, and when was it first released?"','list of floats, stored in query_embedding'],
+['query_embedding = [0.031, -0.017, 0.052, ...]\ntop_k = 5','dict with nested lists: ids, documents, metadatas, distances'],
+['query = "Who developed Python, and when was it first released?"\ntext = one chunk\ndistance for that chunk, e.g. 0.518','keyword_score returns a float. retrieve() then builds a sorted list of 5 candidate dicts'],
+['query = the question\ncandidates = [{"chunk_id": 0, "text": "...", "combined_score": 0.594, ...}, ... 5 items]\ntop_k = 3','list of 3 dicts, each with rerank_score added'],
+['results = the 3 re-ranked dicts','Printed lines. No value is returned'],
+['query = "Who developed Python, and when was it first released?"\nresults = [chunk 0, chunk 13, chunk 1]','str: the answer'],
+['answer = "Python was created by Guido van Rossum ..."','Text on screen. print returns None']
+];
+const $=id=>document.getElementById(id);let i=0,timer;
+S.forEach((s,n)=>{const b=document.createElement('button');b.textContent=(n+1)+'. '+s[1];b.style.paddingLeft=8+s[0]*16+'px';b.onclick=()=>{stop();show(n)};$('tree').append(b)});
+function show(n){i=n;const s=S[n];$('pos').textContent='Step '+(n+1)+' of '+S.length+' in '+s[2];$('title').textContent=s[1];$('what').textContent=s[3];$('why').textContent=s[4];$('inp').textContent=IO[n][0];$('type').textContent='Type: '+IO[n][1];$('out').textContent=s[5];$('in').replaceChildren(...IN[n].map(x=>{const [c,d]=x.split('::'),li=document.createElement('li'),k=document.createElement('code');k.textContent=c;li.append(k,': '+d);return li}));[...$('tree').children].forEach((b,k)=>b.setAttribute('aria-current',k===n))}
+function stop(){clearInterval(timer);timer=0;$('play').textContent='Play'}
+$('prev').onclick=()=>{stop();show(Math.max(0,i-1))};
+$('next').onclick=()=>{stop();show(Math.min(S.length-1,i+1))};
+$('play').onclick=()=>{if(timer)return stop();if(i===S.length-1)show(0);$('play').textContent='Pause';timer=setInterval(()=>{if(i===S.length-1)return stop();show(i+1)},5000)};
+function chunk(){const w=+$('w').value,s=+$('s').value,o=+$('o').value;$('wv').textContent=w;$('sv').textContent=s;$('ov').textContent=o;let r=[];for(let a=0,c=0;a<w;a+=s-o,c++)r.push('chunk '+c+': words '+(a+1)+' to '+Math.min(a+s,w));$('chunks').textContent=r.join('\n')}
+['w','s','o'].forEach(k=>$(k).oninput=chunk);
+function kw(){const split=x=>new Set(x.toLowerCase().split(/\s+/).filter(Boolean));const q=split($('q').value),t=split($('t').value),m=[...q].filter(x=>t.has(x));const v=q.size?m.length/q.size:0;const p=$('kw');p.textContent='Score: '+m.length+' / '+q.size+' = '+v.toFixed(3)+'. Matched: '+(m.join('  ')||'nothing');const bar=document.createElement('div');bar.className='bar';bar.style.width=v*100+'%';p.append(bar)}
+$('q').oninput=$('t').oninput=kw;
+show(0);chunk();kw();
+</script></body></html>

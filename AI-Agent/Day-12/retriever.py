@@ -1,130 +1,145 @@
-import numpy as np
+# Purpose: Implements vector cosine similarity, semantic search, keyword scoring, and hybrid search.
 
-from embeddings import create_embedding
+import numpy as np  # Import NumPy for vector math operations.
+
+from embeddings import create_embedding  # Import create_embedding to embed search queries.
 
 
-def cosine_similarity(
-    vector1,
-    vector2
+def cosine_similarity(  # Define a function to calculate cosine similarity between two vectors.
+    vector1,  # First vector (list or array of numbers).
+    vector2,  # Second vector (list or array of numbers).
 ):
 
-    v1 = np.array(vector1)
-    v2 = np.array(vector2)
+    v1 = np.array(vector1)  # Convert vector1 into a NumPy array.
+    v2 = np.array(vector2)  # Convert vector2 into a NumPy array.
 
-    return np.dot(v1, v2) / (
-        np.linalg.norm(v1)
-        *
-        np.linalg.norm(v2)
+    return np.dot(v1, v2) / (  # Divide the dot product of v1 and v2 by the product of their lengths (norms).
+        np.linalg.norm(v1)  # Length (L2 norm) of vector v1.
+        *  # Multiply the two vector lengths.
+        np.linalg.norm(v2)  # Length (L2 norm) of vector v2.
     )
 
 
-def semantic_search(
-    query,
-    chunks,
-    top_k=5
+def semantic_search(  # Define a function to rank chunks purely by semantic vector similarity.
+    query,  # User's search query string.
+    chunks,  # List of chunk dictionaries that already contain an "embedding" key.
+    top_k=5,  # Maximum number of top chunks to return (default 5).
 ):
 
-    query_embedding = create_embedding(
-        query
+    query_embedding = create_embedding(  # Convert the query string into an embedding vector.
+        query  # The user query.
     )
 
-    results = []
+    results = []  # List to collect scored chunk results.
 
-    for chunk in chunks:
+    for chunk in chunks:  # Loop through each chunk in 'chunks'.
 
-        score = cosine_similarity(
-            query_embedding,
-            chunk["embedding"]
+        score = cosine_similarity(  # Compute similarity between the query vector and chunk vector.
+            query_embedding,  # Query embedding vector.
+            chunk["embedding"],  # Stored chunk embedding vector.
         )
 
-        results.append({
-            "text": chunk["text"],
-            "source": chunk["source"],
-            "chunk_id": chunk["chunk_id"],
-            "semantic_score": score
+        results.append({  # Save the chunk details along with its semantic similarity score.
+            "text": chunk["text"],  # Chunk text.
+            "source": chunk["source"],  # Source document name.
+            "chunk_id": chunk["chunk_id"],  # Chunk ID.
+            "semantic_score": score,  # Computed cosine similarity score.
         })
 
-    results.sort(
-        key=lambda item:
-        item["semantic_score"],
-        reverse=True
+    results.sort(  # Sort the results list in place.
+        key=lambda item:  # Sort using each item's 'semantic_score'.
+        item["semantic_score"],  # Key value to sort by.
+        reverse=True,  # Put highest scores first.
     )
 
-    return results[:top_k]
+    return results[:top_k]  # Return only the top 'top_k' chunks.
+
+# checks what fraction of the unique words from your question also show up in a text chunk, ignoring uppercase/lowercase differences...
+# For example,
+#   print(query)   # Who developed python, and when was it first released?
+#   print(text)    # Python Programming Language Introduction to Python Python is a high-level, general-purpose programming language .....
+# 
+# 
+def keyword_score(  # Define a function that measures how many query words appear in the chunk text.
+    query,  # User's search query string.
+    text,  # Chunk text string to check against.
+):
+    # For example,
+       
+    # print(query)   # Who developed python, and when was it first released?
+    # print(text)    # Python Programming Language Introduction to Python Python is a high-level, general-purpose programming language .....
+
+    query_words = set(  # Convert lowercased query words into a unique set.
+        query.lower().split()  # Lowercase the query and split into words.
+    )
+
+    text_words = set(  # Convert lowercased chunk text words into a unique set.
+        text.lower().split()  # Lowercase the text and split into words.
+    )
+
+    if not query_words:  # If the query has no words (for example, an empty string).
+        return 0.0  # Return a score of 0.0 to avoid dividing by zero.
+
+    # finds the common (overlapping) words that appear in both query_words and text_words, and stores that new set of matching words in matches
+    matches = (  # Find the set of words present in both the query and the chunk text.
+        query_words  # Set of query words.
+        &  # Set intersection operator.
+        text_words  # Set of text words.
+    )
+
+    # Quick Example:
+    # 
+    # Query: "Who created Python?" --> len(query_words) = 3 ({"who", "created", "python"}).   
+    # Chunk A has "created" and "python" --> 2 / 3 = 0.67.
+    # Chunk B only has "python" --> 1 / 3 = 0.33
+    return len(matches) / len(query_words)
 
 
-def keyword_score(
-    query,
-    text
+def hybrid_search(  # Define a function that combines semantic similarity and keyword matching scores.
+    query,  # User's search query string.
+    chunks,  # List of chunk dictionaries containing "text", "source", "chunk_id", and "embedding".
+    top_k=5,  # Maximum number of top chunks to return (default 5).
+    semantic_weight=0.7,  # Weight given to the semantic similarity score (default 0.7).
+    keyword_weight=0.3,  # Weight given to the keyword score (default 0.3).
 ):
 
-    query_words = set(
-        query.lower().split()
+    query_embedding = create_embedding(  # Convert the query string into an embedding vector.
+        query  # The user query.
     )
 
-    text_words = set(
-        text.lower().split()
-    )
+    results = []  # List to hold scored candidate chunks.
 
-    if not query_words:
-        return 0.0
+    for chunk in chunks:  # Loop through every chunk in 'chunks'.
 
-    matches = (
-        query_words
-        &
-        text_words
-    )
-
-    return len(matches) / len(
-        query_words
-    )
-
-
-def hybrid_search(
-    query,
-    chunks,
-    top_k=5,
-    semantic_weight=0.7,
-    keyword_weight=0.3
-):
-
-    query_embedding = create_embedding(
-        query
-    )
-
-    results = []
-
-    for chunk in chunks:
-
-        semantic = cosine_similarity(
-            query_embedding,
-            chunk["embedding"]
+        semantic = cosine_similarity(  # Compute semantic similarity between query and chunk.
+            query_embedding,  # Query embedding vector.
+            chunk["embedding"],  # Chunk embedding vector.
         )
 
-        keyword = keyword_score(
-            query,
-            chunk["text"]
+        keyword = keyword_score(  # Compute exact word overlap score between query and chunk text.
+            query,  # User query.
+            chunk["text"],  # Chunk text.
         )
 
-        combined = (
-            semantic * semantic_weight
-            +
-            keyword * keyword_weight
+        combined = (  # Calculate the weighted hybrid score for this chunk.
+            semantic * semantic_weight  # Weighted semantic contribution.
+            +  # Add the two weighted components together.
+            keyword * keyword_weight  # Weighted keyword contribution.
         )
 
-        results.append({
-            "text": chunk["text"],
-            "source": chunk["source"],
-            "chunk_id": chunk["chunk_id"],
-            "semantic_score": semantic,
-            "keyword_score": keyword,
-            "combined_score": combined
+        results.append({  # Store the chunk with individual and combined scores.
+            "text": chunk["text"],  # Chunk text.
+            "source": chunk["source"],  # Source document name.
+            "chunk_id": chunk["chunk_id"],  # Chunk ID.
+            "semantic_score": semantic,  # Semantic similarity score.
+            "keyword_score": keyword,  # Keyword overlap score.
+            "combined_score": combined,  # Weighted hybrid score.
         })
 
-    results.sort(
-        key=lambda item:
-        item["combined_score"],
-        reverse=True
+    results.sort(  # Sort results in place.
+        key=lambda item:  # Sort using 'combined_score'.
+        item["combined_score"],  # Combined score value.
+        reverse=True,  # Order from highest score to lowest.
     )
 
-    return results[:top_k]
+    return results[:top_k]  # Return the top 'top_k' candidates.

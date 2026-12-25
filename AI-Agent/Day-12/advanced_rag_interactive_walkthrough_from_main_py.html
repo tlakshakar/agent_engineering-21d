@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advanced RAG Interactive Walkthrough — Starting from main.py</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME VARIABLES
+       Clean developer-oriented slate & indigo palette with high contrast and
+       smooth responsive scaling across mobile, tablet, and desktop screens.
+       ========================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-code: #0f172a;
+      --bg-code-header: #1e293b;
+      --border-subtle: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --text-code: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px -4px rgba(15, 23, 42, 0.08);
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-page: #0b1120;
+        --bg-surface: #111827;
+        --bg-subtle: #1e293b;
+        --bg-code: #060a13;
+        --bg-code-header: #131c31;
+        --border-subtle: #1e293b;
+        --border-strong: #334155;
+        --text-primary: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --text-code: #e2e8f0;
+        --accent: #3b82f6;
+        --accent-hover: #60a5fa;
+        --accent-soft: rgba(59, 130, 246, 0.14);
+        --accent-border: rgba(59, 130, 246, 0.35);
+        --teal: #2dd4bf;
+        --teal-soft: rgba(45, 212, 191, 0.12);
+        --amber: #fbbf24;
+        --amber-soft: rgba(251, 191, 36, 0.12);
+        --violet: #a78bfa;
+        --violet-soft: rgba(167, 139, 250, 0.14);
+        --rose: #fb7185;
+        --rose-soft: rgba(251, 113, 133, 0.14);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+        --shadow-md: 0 10px 25px -6px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Layout Container */
+    .container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 16px 64px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 0 24px 72px;
+      }
+    }
+
+    /* Top Header */
+    header.hero {
+      background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-subtle) 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 28px 16px 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 640px) {
+      header.hero {
+        padding: 36px 24px 30px;
+      }
+    }
+
+    .hero-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .badge.teal {
+      background-color: var(--teal-soft);
+      color: var(--teal);
+      border-color: rgba(13, 148, 136, 0.3);
+    }
+
+    .badge.amber {
+      background-color: var(--amber-soft);
+      color: var(--amber);
+      border-color: rgba(217, 119, 6, 0.3);
+    }
+
+    h1.hero-title {
+      margin: 0 0 10px;
+      font-size: clamp(1.55rem, 3.2vw, 2.35rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    p.hero-subtitle {
+      margin: 0 0 18px;
+      color: var(--text-secondary);
+      font-size: clamp(0.95rem, 1.4vw, 1.08rem);
+      max-width: 860px;
+    }
+
+    /* Pipeline Overview Strip */
+    .pipeline-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .pipeline-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+      font-family: var(--font-sans);
+    }
+
+    .pipeline-pill:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .pipeline-pill.active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-border);
+    }
+
+    .pipeline-pill .step-num {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .pipeline-pill .step-short {
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .pipeline-pill .step-file {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* Cards & Sections */
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 24px;
+      }
+    }
+
+    .section-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 14px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.01em;
+    }
+
+    .section-heading .hint {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Walkthrough Navigation Bar */
+    .stepper-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+    }
+
+    .stepper-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    select.step-select {
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      max-width: 100%;
+    }
+
+    .progress-wrap {
+      flex: 1 1 200px;
+      min-width: 180px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .progress-track {
+      height: 8px;
+      width: 100%;
+      background-color: var(--border-subtle);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--teal));
+      border-radius: var(--radius-pill);
+      transition: width 0.25s ease;
+    }
+
+    /* Active Step Header */
+    .step-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+    }
+
+    .step-title-group h3 {
+      margin: 4px 0 6px;
+      font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+      line-height: 1.25;
+    }
+
+    .step-tagline {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+    }
+
+    .file-chip {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    /* Dimension Tabs (What Happens / How It Works / Role / Why Designed This Way) */
+    .dim-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .dim-tab {
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .dim-tab:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .dim-tab.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Grid for All-Dimensions View or Focused View */
+    .dimensions-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 860px) {
+      .dimensions-grid.four-col {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .dim-panel {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .dim-panel.highlighted {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-border);
+    }
+
+    .dim-panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--text-primary);
+    }
+
+    .dim-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .dim-dot.teal { background-color: var(--teal); }
+    .dim-dot.amber { background-color: var(--amber); }
+    .dim-dot.violet { background-color: var(--violet); }
+
+    .dim-panel p {
+      margin: 0 0 10px;
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+    }
+
+    .dim-panel p:last-child {
+      margin-bottom: 0;
+    }
+
+    .dim-panel ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .dim-panel li {
+      margin-bottom: 5px;
+    }
+
+    /* Code Block */
+    .code-box {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-code);
+      margin-top: 10px;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background-color: var(--bg-code-header);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 0.74rem;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    pre.code-pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--text-code);
+      tab-size: 4;
+    }
+
+    /* Concrete Examples Box */
+    .examples-box {
+      margin-top: 16px;
+      padding: 15px 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--teal-soft);
+      border: 1px solid rgba(13, 148, 136, 0.28);
+    }
+
+    .examples-box h4 {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .example-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .example-btn {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(13, 148, 136, 0.35);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .example-btn.active, .example-btn:hover {
+      border-color: var(--teal);
+      background-color: var(--teal);
+      color: #ffffff;
+    }
+
+    .example-detail {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+    }
+
+    /* Interactive Lab Tabs */
+    .lab-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 12px;
+    }
+
+    .lab-tab {
+      padding: 9px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-family: var(--font-sans);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .lab-tab.active {
+      background-color: var(--violet);
+      border-color: var(--violet);
+      color: #ffffff;
+    }
+
+    /* Simulator Controls */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 900px) {
+      .sim-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+      }
+    }
+
+    .control-group {
+      margin-bottom: 14px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .control-val {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .metric-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-card {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .metric-card .m-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .metric-card .m-value {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 3px;
+      color: var(--text-primary);
+    }
+
+    .metric-card .m-sub {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Candidate Comparison Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.sim-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    table.sim-table th,
+    table.sim-table td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    table.sim-table th {
+      background-color: var(--bg-subtle);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+    }
+
+    table.sim-table tr.top-rerank td {
+      background-color: var(--teal-soft);
+      font-weight: 600;
+    }
+
+    /* Chunk Visualizer */
+    .chunk-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .chunk-card {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      background-color: var(--bg-subtle);
+    }
+
+    .chunk-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .chunk-text {
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+
+    .overlap-span {
+      background-color: var(--amber-soft);
+      color: var(--text-primary);
+      border-bottom: 2px solid var(--amber);
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    .fact-highlight {
+      background-color: var(--accent-soft);
+      border-bottom: 2px solid var(--accent);
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+
+    /* Companion Notes Grid */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .notes-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .note-card {
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-subtle);
+    }
+
+    .note-card.rule {
+      background-color: var(--amber-soft);
+      border-color: rgba(217, 119, 6, 0.35);
+    }
+
+    .note-card h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+
+    .note-card .mono-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      margin-bottom: 8px;
+    }
+
+    .note-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="badge-row">
+        <span class="badge">Section 12 · Advanced RAG</span>
+        <span class="badge teal">Entry Point: main.py</span>
+        <span class="badge amber">Ollama + ChromaDB + Hybrid + Re-rank</span>
+      </div>
+      <h1 class="hero-title">How the Advanced RAG Application Works — Step by Step from <code>main.py</code></h1>
+      <p class="hero-subtitle">
+        Explore every stage of the pipeline—what happens, how the Python code executes it, what role each step plays, and why it is designed that way—plus interactive chunking and scoring simulators.
+      </p>
+      <div class="pipeline-strip" id="pipelineStrip" role="navigation" aria-label="Pipeline Steps"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ======================================================================
+         SECTION 1: INTERACTIVE STEP-BY-STEP WALKTHROUGH (STEPS 0 - 8)
+         ====================================================================== -->
+    <section class="card" aria-labelledby="walkthroughHeading">
+      <div class="section-heading">
+        <h2 id="walkthroughHeading">1. Interactive Pipeline Walkthrough (Steps 0 → 8)</h2>
+        <span class="hint">Tip: Use Previous / Next or Left / Right arrow keys to step through</span>
+      </div>
+
+      <div class="stepper-bar">
+        <div class="stepper-controls">
+          <button type="button" class="btn" id="prevStepBtn">← Previous</button>
+          <button type="button" class="btn primary" id="nextStepBtn">Next Step →</button>
+          <select class="step-select" id="stepSelect" aria-label="Select pipeline step"></select>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span id="progressStepText">Step 0 of 8</span>
+            <span id="progressPercentText">0% Complete</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="stepDetailContainer"></div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 2: INTERACTIVE SIMULATORS (HYBRID & RERANKER + CHUNKING)
+         ====================================================================== -->
+    <section class="card" aria-labelledby="simHeading">
+      <div class="section-heading">
+        <h2 id="simHeading">2. Interactive Simulators: Hybrid Scoring, Re-ranking &amp; Chunk Overlap</h2>
+        <span class="hint">Experiment with weights, distances, re-rank scores, and word chunking parameters</span>
+      </div>
+
+      <div class="lab-tabs" role="tablist">
+        <button type="button" class="lab-tab active" id="tabHybridSim" role="tab" aria-selected="true">
+          Hybrid Score &amp; Re-ranker Simulator
+        </button>
+        <button type="button" class="lab-tab" id="tabChunkSim" role="tab" aria-selected="false">
+          Chunking &amp; Overlap Visualizer
+        </button>
+      </div>
+
+      <div id="hybridSimPanel">
+        <div class="sim-grid">
+          <div>
+            <h3 style="margin-top:0;">Tune Hybrid Weights &amp; Single-Candidate Inputs</h3>
+            <div class="control-group">
+              <div class="control-label">
+                <span>Semantic Weight (default 0.7)</span>
+                <span class="control-val" id="semWeightVal">0.70</span>
+              </div>
+              <input type="range" id="semWeightSlider" min="0" max="1" step="0.05" value="0.7" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Keyword Weight (auto-paired or custom)</span>
+                <span class="control-val" id="kwWeightVal">0.30</span>
+              </div>
+              <input type="range" id="kwWeightSlider" min="0" max="1" step="0.05" value="0.3" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>ChromaDB Vector Distance (for sample chunk)</span>
+                <span class="control-val" id="distVal">0.25</span>
+              </div>
+              <input type="range" id="distSlider" min="0" max="2" step="0.05" value="0.25" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Keyword Match Ratio (0.0 to 1.0)</span>
+                <span class="control-val" id="kwRatioVal">0.50</span>
+              </div>
+              <input type="range" id="kwRatioSlider" min="0" max="1" step="0.05" value="0.5" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>LLM Re-rank Score (0 to 100 from qwen3:1.7b)</span>
+                <span class="control-val" id="rerankScoreVal">92</span>
+              </div>
+              <input type="range" id="rerankScoreSlider" min="0" max="100" step="1" value="92" />
+            </div>
+
+            <div class="metric-cards">
+              <div class="metric-card">
+                <div class="m-label">Semantic Score</div>
+                <div class="m-value" id="calcSemScore">0.8000</div>
+                <div class="m-sub">1 / (1 + distance)</div>
+              </div>
+              <div class="metric-card">
+                <div class="m-label">Combined Hybrid</div>
+                <div class="m-value" id="calcCombinedScore">0.7100</div>
+                <div class="m-sub">w_sem·sem + w_kw·kw</div>
+              </div>
+              <div class="metric-card">
+                <div class="m-label">Re-rank Score</div>
+                <div class="m-value" id="calcRerankScore">92 / 100</div>
+                <div class="m-sub">Top-3 cutoff applied</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="margin-top:0;">Live Candidate Ranking (Hybrid vs. LLM Re-ranker)</h3>
+            <p style="font-size:0.88rem; color:var(--text-secondary); margin-top:0;">
+              See how a chunk with moderate hybrid rank can jump to #1 after the LLM re-ranker scores direct answer relevance (0–100).
+            </p>
+            <div class="table-wrap">
+              <table class="sim-table" id="candidateSimTable">
+                <thead>
+                  <tr>
+                    <th>Chunk</th>
+                    <th>Sem</th>
+                    <th>KW</th>
+                    <th>Hybrid</th>
+                    <th>Re-rank</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="chunkSimPanel" style="display:none;">
+        <div class="sim-grid">
+          <div>
+            <h3 style="margin-top:0;">Chunking Parameters (<code>chunker.py</code>)</h3>
+            <div class="control-group">
+              <div class="control-label">
+                <span><code>chunk_size</code> (words per chunk, default 200)</span>
+                <span class="control-val" id="chunkSizeVal">12</span>
+              </div>
+              <input type="range" id="chunkSizeSlider" min="5" max="24" step="1" value="12" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span><code>overlap</code> (shared words, default 50)</span>
+                <span class="control-val" id="overlapVal">3</span>
+              </div>
+              <input type="range" id="overlapSlider" min="0" max="8" step="1" value="3" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Sample Document Text</span>
+              </div>
+              <textarea id="chunkSampleInput" rows="5" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-strong); background:var(--bg-subtle); color:var(--text-primary); font-family:var(--font-sans); font-size:0.9rem;">Python is a high-level programming language created by Guido van Rossum in 1991. It supports object-oriented and functional programming and powers AI, NumPy, and Pandas.</textarea>
+            </div>
+
+            <p style="font-size:0.85rem; color:var(--text-secondary); margin:0;">
+              <span class="overlap-span">Highlighted amber words</span> show words overlapping with the previous chunk.
+              <span class="fact-highlight">Highlighted blue words</span> show the key fact ("Guido van Rossum").
+            </p>
+          </div>
+
+          <div>
+            <h3 style="margin-top:0;">Generated Chunks &amp; Metadata</h3>
+            <div class="chunk-list" id="chunkVisualizerOutput"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: COMPANION FILES & CRITICAL SECTION 12 RULES
+         ====================================================================== -->
+    <section class="card" aria-labelledby="companionsHeading">
+      <div class="section-heading">
+        <h2 id="companionsHeading">3. Companion Files &amp; Essential Section 12 Rules</h2>
+        <span class="hint">Additional modules and rules referenced across Section 12</span>
+      </div>
+
+      <div class="notes-grid">
+        <div class="note-card">
+          <span class="mono-tag">evaluation.py</span>
+          <h3>Retrieval Evaluation Helper</h3>
+          <p>
+            Defines <code class="inline">evaluate_retrieval(results, expected_chunk_id)</code> to extract <code class="inline">result["chunk_id"]</code> from retrieved items and return <code class="inline">True</code> or <code class="inline">False</code> depending on whether the expected chunk was found. Lets you measure retrieval quality directly instead of judging only by the final answer.
+          </p>
+        </div>
+
+        <div class="note-card">
+          <span class="mono-tag">Note.txt</span>
+          <h3>ChromaDB Installation Command</h3>
+          <p>
+            Records the installation command <code class="inline">pip install chromaDB</code> so ChromaDB is available before running <code class="inline">chroma_store.py</code>, <code class="inline">advanced_rag.py</code>, and <code class="inline">main.py</code>.
+          </p>
+        </div>
+
+        <div class="note-card rule">
+          <span class="mono-tag">Section 12 Rule</span>
+          <h3>Same Embedding Model for Docs &amp; Queries</h3>
+          <p>
+            Always use the <strong>same embedding model</strong> for both documents and user queries. If documents are embedded with <em>Model A</em> and queries with <em>Model B</em>, their vector spaces may be incompatible and similarity comparisons will fail. Here, both use <code class="inline">nomic-embed-text</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ========================================================================
+       PIPELINE STEP DATA (STEPS 0 TO 8 STARTING FROM main.py)
+       ======================================================================== */
+    const STEPS = [
+      {
+        id: 0,
+        stepLabel: "Step 0",
+        shortTitle: "Startup & Read File",
+        file: "main.py → build_rag",
+        title: "Step 0: Startup & Reading documents/python.txt",
+        tagline: "Execution starts at if __name__ == '__main__': main(), reads documents/python.txt (UTF-8), and calls build_rag(text, DOCUMENT_PATH.name).",
+        whatHappens: [
+          "Running python main.py starts execution at main() via the if __name__ == '__main__': guard.",
+          "DOCUMENT_PATH points to Path('documents') / 'python.txt', and main() reads its text using encoding='utf-8'.",
+          "It prints 'Building RAG knowledge base...' and calls build_rag(text, DOCUMENT_PATH.name), passing 'python.txt' as the source identifier."
+        ],
+        howItWorks: [
+          "Path('documents') / 'python.txt' builds a cross-platform file path.",
+          "DOCUMENT_PATH.read_text(encoding='utf-8') loads the entire document string into memory.",
+          "build_rag(text, 'python.txt') kicks off chunking, embedding, and persistent storage before the interactive chat loop begins."
+        ],
+        codeFile: "main.py",
+        codeSnippet: `DOCUMENT_PATH = Path("documents") / "python.txt"
+
+def main():
+    text = DOCUMENT_PATH.read_text(encoding="utf-8")
+    print("Building RAG knowledge base...")
+    build_rag(text, DOCUMENT_PATH.name)
+    print("\\nAdvanced RAG is ready.")
+
+if __name__ == "__main__":
+    main()`,
+        role: "Acts as the application entry point and ingestion trigger so the knowledge base is populated and ready before any user question is asked.",
+        whyDesigned: "Centralizing startup and ingestion in main.py keeps file I/O and CLI orchestration separate from chunking, vector storage, retrieval, and answer generation modules.",
+        examples: [
+          {
+            label: "Who created Python?",
+            detail: "main.py reads documents/python.txt (which contains facts like Python's creator Guido van Rossum, release year 1991, and popular libraries) and passes the full text + 'python.txt' into build_rag()."
+          },
+          {
+            label: "What Python libraries are commonly used?",
+            detail: "Even before knowing the user's question, main.py ingests documents/python.txt once at startup so chunks covering NumPy, Pandas, Matplotlib, Scikit-learn, PyTorch, and TensorFlow are indexed."
+          }
+        ]
+      },
+      {
+        id: 1,
+        stepLabel: "Step 1",
+        shortTitle: "Word Chunking",
+        file: "chunker.py",
+        title: "Step 1: Word Chunking with Overlap & Metadata",
+        tagline: "build_rag calls create_chunks(text, source=source, chunk_size=200, overlap=50) to split words into overlapping chunks with metadata.",
+        whatHappens: [
+          "text.split() splits the document text into a list of words.",
+          "A while start < len(words): loop slices words[start:end] where end = start + chunk_size (200) and joins them with ' '.",
+          "Each chunk dictionary records text, source, and sequential chunk_id (0, 1, 2, ...), then advances start by chunk_size - overlap (200 - 50 = 150)."
+        ],
+        howItWorks: [
+          "Chunk 0 covers words [0:200] with chunk_id = 0.",
+          "Next start becomes 150, so Chunk 1 covers words [150:350]—repeating the last 50 words of Chunk 0.",
+          "Every item returned is {'text': chunk_text, 'source': source, 'chunk_id': chunk_id}."
+        ],
+        codeFile: "chunker.py (called from advanced_rag.py)",
+        codeSnippet: `def create_chunks(text, source, chunk_size=200, overlap=50):
+    words = text.split()
+    chunks = []
+    start = 0
+    chunk_id = 0
+
+    while start < len(words):
+        end = start + chunk_size
+        chunk_text = " ".join(words[start:end])
+        chunks.append({
+            "text": chunk_text,
+            "source": source,
+            "chunk_id": chunk_id
+        })
+        chunk_id += 1
+        start += chunk_size - overlap
+
+    return chunks`,
+        role: "Breaks large documents into focused passages while preserving boundary context and attaching source/chunk identifiers.",
+        whyDesigned: "Feeding a 20-page document to an LLM for every question wastes context and dilutes focus. Splitting blindly without overlap risks cutting a fact in half across two chunks (such as splitting a creator's name), while excessive overlap (like overlap=190 on chunk_size=200) causes heavy duplication.",
+        examples: [
+          {
+            label: "Who created Python?",
+            detail: "If 'Python was created by Guido van Rossum in 1991.' sits near the end of a chunk, a 50-word overlap ensures the full name and context stay intact instead of getting split mid-name across chunk boundaries."
+          },
+          {
+            label: "Multi-file provenance",
+            detail: "Across documents like python.txt, mcp.txt, rag.txt, and agents.txt, metadata ('source': 'python.txt', 'chunk_id': 0) lets you trace exactly which file and chunk produced a result."
+          }
+        ]
+      },
+      {
+        id: 2,
+        stepLabel: "Step 2",
+        shortTitle: "Chunk Embeddings",
+        file: "embeddings.py",
+        title: "Step 2: Embedding Generation via Ollama",
+        tagline: "build_rag calls embed_chunks(chunks), which uses create_embedding(text) with nomic-embed-text at http://localhost:11434/v1.",
+        whatHappens: [
+          "embed_chunks(chunks) loops through every chunk created in Step 1.",
+          "For each chunk['text'], create_embedding(text) calls client.embeddings.create(model='nomic-embed-text', input=text).",
+          "It extracts response.data[0].embedding and appends a dictionary with text, source, chunk_id, and embedding."
+        ],
+        howItWorks: [
+          "OpenAI(base_url='http://localhost:11434/v1', api_key='ollama') routes embedding requests to a local Ollama server.",
+          "MODEL = 'nomic-embed-text' converts each chunk's text into a dense numerical vector representing its meaning."
+        ],
+        codeFile: "embeddings.py",
+        codeSnippet: `client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+MODEL = "nomic-embed-text"
+
+def create_embedding(text):
+    response = client.embeddings.create(model=MODEL, input=text)
+    return response.data[0].embedding
+
+def embed_chunks(chunks):
+    embedded_chunks = []
+    for chunk in chunks:
+        embedding = create_embedding(chunk["text"])
+        embedded_chunks.append({
+            "text": chunk["text"],
+            "source": chunk["source"],
+            "chunk_id": chunk["chunk_id"],
+            "embedding": embedding
+        })
+    return embedded_chunks`,
+        role: "Translates human-readable text chunks into numerical vectors so semantic similarity can be computed.",
+        whyDesigned: "Vector models capture conceptual meaning beyond exact word matching, and running locally via Ollama keeps embeddings private and self-contained.",
+        examples: [
+          {
+            label: "What protocol allows AI applications to communicate with tools?",
+            detail: "An embedding model maps conceptually related phrases to nearby vectors—helping connect tool-communication questions with Model Context Protocol chunks even when phrasing differs."
+          },
+          {
+            label: "What Python libraries are commonly used?",
+            detail: "Chunks mentioning NumPy, Pandas, Matplotlib, Scikit-learn, PyTorch, and TensorFlow get vectors aligned with Python data/ML ecosystem concepts."
+          }
+        ]
+      },
+      {
+        id: 3,
+        stepLabel: "Step 3",
+        shortTitle: "ChromaDB Upsert",
+        file: "chroma_store.py",
+        title: "Step 3: Persistent Vector Storage in ChromaDB",
+        tagline: "build_rag calls add_chunks(embedded_chunks) to store IDs, documents, embeddings, and metadata in ./chroma_db.",
+        whatHappens: [
+          "chroma_store.py initializes chromadb.PersistentClient(path='./chroma_db') and gets or creates collection name='documents'.",
+          "add_chunks(chunks) builds four parallel lists: ids (f\"{chunk['source']}_{chunk['chunk_id']}\"), documents, embeddings, and metadatas ({'source': ..., 'chunk_id': ...}).",
+          "collection.upsert(ids=ids, documents=documents, embeddings=embeddings, metadatas=metadatas) inserts new records or updates existing ones with matching IDs."
+        ],
+        howItWorks: [
+          "Each chunk gets a deterministic ID like 'python.txt_0', 'python.txt_1', etc.",
+          "PersistentClient stores the collection on disk at ./chroma_db so data survives process restarts."
+        ],
+        codeFile: "chroma_store.py",
+        codeSnippet: `client = chromadb.PersistentClient(path="./chroma_db")
+collection = client.get_or_create_collection(name="documents")
+
+def add_chunks(chunks):
+    documents, embeddings, ids, metadatas = [], [], [], []
+    for chunk in chunks:
+        documents.append(chunk["text"])
+        embeddings.append(chunk["embedding"])
+        ids.append(f'{chunk["source"]}_{chunk["chunk_id"]}')
+        metadatas.append({"source": chunk["source"], "chunk_id": chunk["chunk_id"]})
+
+    collection.upsert(
+        ids=ids,
+        documents=documents,
+        embeddings=embeddings,
+        metadatas=metadatas
+    )`,
+        role: "Provides durable, indexed storage and retrieval of chunks, vectors, and metadata.",
+        whyDesigned: "Manually scanning and sorting huge numbers of vectors in Python becomes inefficient at scale (such as 100,000 vectors). ChromaDB provides indexed vector search, collections, metadata, and on-disk persistence in a clean developer API.",
+        examples: [
+          {
+            label: "Upserting python.txt chunks",
+            detail: "Chunk 0 of python.txt is stored with id='python.txt_0', its text, its nomic-embed-text vector, and metadata {'source': 'python.txt', 'chunk_id': 0}."
+          },
+          {
+            label: "Restarting main.py",
+            detail: "Because PersistentClient saves to ./chroma_db, the stored collection remains on disk across runs and upserts cleanly without duplicating IDs."
+          }
+        ]
+      },
+      {
+        id: 4,
+        stepLabel: "Step 4",
+        shortTitle: "Query Loop & Embed",
+        file: "main.py & advanced_rag.py",
+        title: "Step 4: Interactive Query Loop & Query Embedding",
+        tagline: "main.py prompts for user input in a while True loop, exits on 'exit'/'quit', and calls retrieve(query, top_k=5) which embeds the query.",
+        whatHappens: [
+          "main.py enters while True: and reads query = input('\\nYou : ').strip().",
+          "If query.lower() in {'exit', 'quit'}, the loop breaks and the program exits.",
+          "Otherwise, main.py calls retrieve(query, top_k=5), which calls query_embedding = create_embedding(query) using the same nomic-embed-text model."
+        ],
+        howItWorks: [
+          "Stripping whitespace cleans accidental leading/trailing spaces.",
+          "create_embedding(query) produces a single query vector ready for vector search."
+        ],
+        codeFile: "main.py & advanced_rag.py",
+        codeSnippet: `# In main.py
+while True:
+    query = input("\\nYou : ").strip()
+    if query.lower() in {"exit", "quit"}:
+        break
+    results = retrieve(query, top_k=5)
+
+# In advanced_rag.py inside retrieve(query, top_k=5)
+query_embedding = create_embedding(query)`,
+        role: "Captures user questions interactively, handles clean exit commands, and converts the query into the same vector space as stored chunks.",
+        whyDesigned: "A continuous CLI loop lets users ask multiple follow-up questions without re-running the script, while embedding the query with the exact same embedding model ensures vector compatibility.",
+        examples: [
+          {
+            label: "What Python libraries are commonly used?",
+            detail: "The user types 'What Python libraries are commonly used?', bypasses 'exit'/'quit', and retrieve() creates a vector for that question using nomic-embed-text."
+          },
+          {
+            label: "What does generate_password do?",
+            detail: "The query is embedded into a vector and also kept as raw text so exact keyword matching can check for 'generate_password'."
+          }
+        ]
+      },
+      {
+        id: 5,
+        stepLabel: "Step 5",
+        shortTitle: "Semantic Search & Score",
+        file: "chroma_store.py & advanced_rag.py",
+        title: "Step 5: Semantic Search & Distance-to-Score Conversion",
+        tagline: "chroma_search(query_embedding, top_k=top_k) queries ChromaDB, and retrieve() converts each distance into semantic = 1 / (1 + distance).",
+        whatHappens: [
+          "search(query_embedding, top_k=5) calls collection.query(query_embeddings=[query_embedding], n_results=top_k).",
+          "retrieve() reads documents = semantic_results['documents'][0], metadatas = semantic_results['metadatas'][0], and distances = semantic_results['distances'][0].",
+          "For each item i, it computes semantic = 1 / (1 + distance)."
+        ],
+        howItWorks: [
+          "ChromaDB returns nested lists indexed by [0] because collection.query supports batching multiple queries at once.",
+          "As distance decreases toward 0, 1 / (1 + distance) increases toward 1.0."
+        ],
+        codeFile: "chroma_store.py & advanced_rag.py",
+        codeSnippet: `# chroma_store.py
+def search(query_embedding, top_k=5):
+    return collection.query(
+        query_embeddings=[query_embedding],
+        n_results=top_k
+    )
+
+# advanced_rag.py
+semantic_results = chroma_search(query_embedding, top_k=top_k)
+documents = semantic_results["documents"][0]
+metadatas = semantic_results["metadatas"][0]
+distances = semantic_results["distances"][0]
+
+semantic = 1 / (1 + distance)`,
+        role: "Finds the top_k most semantically similar chunks in ChromaDB and normalizes vector distance into a bounded similarity score.",
+        whyDesigned: "Distances are lower when vectors are closer; converting via 1 / (1 + distance) turns distance into a higher-is-better similarity score that blends naturally with keyword scores.",
+        examples: [
+          {
+            label: "What protocol allows AI applications to communicate with tools?",
+            detail: "Semantic vector search excels at conceptual and natural-language queries—matching meaning even when exact words differ."
+          },
+          {
+            label: "Distance = 0.0 vs. Distance = 1.0",
+            detail: "If distance is 0.0, semantic = 1 / (1 + 0) = 1.0; if distance is 1.0, semantic = 1 / (1 + 1) = 0.5."
+          }
+        ]
+      },
+      {
+        id: 6,
+        stepLabel: "Step 6",
+        shortTitle: "Keyword & Hybrid Rank",
+        file: "retriever.py & advanced_rag.py",
+        title: "Step 6: Keyword Score & Hybrid Ranking",
+        tagline: "Computes keyword_score(query, text), combines scores with 0.7 * semantic + 0.3 * keyword, sorts descending, slices top_k, and prints candidates.",
+        whatHappens: [
+          "keyword_score(query, text) lowercases and splits query and text into word sets, returning len(query_words & text_words) / len(query_words) (or 0.0 if query_words is empty).",
+          "retrieve() computes combined = 0.7 * semantic + 0.3 * keyword and appends candidate dicts with text, source, chunk_id, semantic_score, keyword_score, and combined_score.",
+          "It sorts candidates by combined_score descending, slices candidates[:top_k], and prints 'Retrieved Sources Candidates:'."
+        ],
+        howItWorks: [
+          "Default weights are 0.7 for semantic similarity and 0.3 for keyword overlap.",
+          "Printing each candidate's source and chunk_id shows the hybrid candidate set before re-ranking."
+        ],
+        codeFile: "retriever.py & advanced_rag.py",
+        codeSnippet: `# retriever.py
+def keyword_score(query, text):
+    query_words = set(query.lower().split())
+    text_words = set(text.lower().split())
+    if not query_words:
+        return 0.0
+    matches = query_words & text_words
+    return len(matches) / len(query_words)
+
+# advanced_rag.py
+keyword = keyword_score(query, text)
+combined = 0.7 * semantic + 0.3 * keyword
+# ... append candidate, sort reverse=True by combined_score, slice [:top_k]`,
+        role: "Combines semantic meaning with exact token overlap so both conceptual questions and exact identifiers/terms rank well.",
+        whyDesigned: "Semantic search alone can miss exact function names, identifiers, or rare technical terms (like 'generate_password'), while keyword search alone misses paraphrases. Hybrid scoring balances both.",
+        examples: [
+          {
+            label: "What does generate_password do?",
+            detail: "Exact keyword matching boosts chunks containing 'generate_password' where embeddings alone might rank a general code/function chunk higher."
+          },
+          {
+            label: "What protocol allows AI applications to communicate with tools?",
+            detail: "Semantic search supplies strong conceptual similarity even if words like 'protocol' or 'tools' are phrased differently."
+          }
+        ]
+      },
+      {
+        id: 7,
+        stepLabel: "Step 7",
+        shortTitle: "LLM Re-ranking",
+        file: "reranker.py",
+        title: "Step 7: LLM Re-ranking (qwen3:1.7b)",
+        tagline: "retrieve() returns rerank(query, candidates, top_k=3), where qwen3:1.7b scores each candidate 0–100 at temperature=0 and keeps top 3.",
+        whatHappens: [
+          "For each candidate, rerank() prompts MODEL = 'qwen3:1.7b' with temperature=0 to return ONLY a relevance number from 0 to 100 (100 = directly answers, 0 = completely irrelevant).",
+          "It parses float(score_text) (defaulting to 0 on ValueError), attaches 'rerank_score', and sorts candidates by rerank_score descending.",
+          "It returns scored[:top_k] (top_k=3 in retrieve())."
+        ],
+        howItWorks: [
+          "temperature=0 encourages consistent, low-randomness relevance scoring.",
+          "Each candidate gets its own chat completion call against http://localhost:11434/v1."
+        ],
+        codeFile: "reranker.py",
+        codeSnippet: `MODEL = "qwen3:1.7b"
+
+def rerank(query, candidates, top_k=3):
+    scored = []
+    for candidate in candidates:
+        prompt = f"""You are a document relevance evaluator.
+User Query:
+{query}
+Document:
+{candidate["text"]}
+Give a relevance score from 0 to 100.
+100 = directly answers the query
+0 = completely irrelevant
+Return ONLY the number."""
+        response = client.chat.completions.create(
+            model=MODEL,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0
+        )
+        try:
+            score = float(response.choices[0].message.content.strip())
+        except ValueError:
+            score = 0
+        scored.append({**candidate, "rerank_score": score})
+
+    scored.sort(key=lambda item: item["rerank_score"], reverse=True)
+    return scored[:top_k]`,
+        role: "Acts as a second-stage precision filter that reads each candidate alongside the query to promote the most directly relevant chunks into the top 3.",
+        whyDesigned: "First-stage retrieval gathers candidates quickly, but a chunk sitting at rank 4 can sometimes answer the question best. Using an LLM re-ranker teaches the two-stage pattern (noting that production systems often use dedicated cross-encoder re-rankers when scoring many candidates to avoid per-candidate LLM latency).",
+        examples: [
+          {
+            label: "What Python libraries are commonly used?",
+            detail: "If a general chunk about Python's syntax ranks ahead of a chunk listing NumPy, Pandas, Matplotlib, Scikit-learn, PyTorch, and TensorFlow, the re-ranker scores the library-list chunk closer to 100 and promotes it."
+          },
+          {
+            label: "Top-3 narrowing",
+            detail: "Narrowing from 5 hybrid candidates down to the top 3 re-ranked chunks gives generator.py cleaner, higher-signal context."
+          }
+        ]
+      },
+      {
+        id: 8,
+        stepLabel: "Step 8",
+        shortTitle: "Grounded Answer",
+        file: "main.py & generator.py",
+        title: "Step 8: Grounded Answer Generation & Output",
+        tagline: "main.py prints 'Retrieved Sources Ranking:', calls generate_answer(query, results) using qwen3:1.7b with rules 1–4, and prints 'RAG :'.",
+        whatHappens: [
+          "main.py prints '\\nRetrieved Sources Ranking:' and lists each re-ranked result's source and chunk_id.",
+          "generate_answer(query, results) joins result['text'] with '\\n\\n' into context and sends a prompt with Rules 1–4 to MODEL = 'qwen3:1.7b'.",
+          "main.py prints '\\nRAG :' followed by the stripped answer, then loops back to prompt for the next question."
+        ],
+        howItWorks: [
+          "Rule 1: Use only the provided context.",
+          "Rule 2: Do not invent information.",
+          "Rule 3: If the answer is not present, say that the information is not available.",
+          "Rule 4: Give a clear and concise answer."
+        ],
+        codeFile: "generator.py & main.py",
+        codeSnippet: `# generator.py
+def generate_answer(query, results):
+    context = "\\n\\n".join(result["text"] for result in results)
+    prompt = f"""Answer the user's question using
+only the provided context.
+
+Context:
+{context}
+
+Question:
+{query}
+
+Rules:
+
+1. Use only the provided context.
+2. Do not invent information.
+3. If the answer is not present,
+   say that the information is
+   not available.
+4. Give a clear and concise answer.
+"""
+    response = client.chat.completions.create(
+        model=MODEL,
+        messages=[{"role": "user", "content": prompt}]
+    )
+    return response.choices[0].message.content.strip()
+
+# main.py
+print("\\nRetrieved Sources Ranking:")
+for result in results:
+    print(f"- {result['source']} (chunk {result['chunk_id']})")
+answer = generate_answer(query, results)
+print("\\nRAG :")
+print(answer)`,
+        role: "Synthesizes a concise answer strictly grounded in the top re-ranked chunks and displays both source attribution and the final response.",
+        whyDesigned: "Constraining the LLM with explicit context-only rules reduces hallucination and ensures missing facts are reported as unavailable rather than guessed.",
+        examples: [
+          {
+            label: "What Python libraries are commonly used?",
+            detail: "Using the retrieved context from python.txt, the generator returns a concise answer naming libraries such as NumPy, Pandas, Matplotlib, Scikit-learn, PyTorch, and TensorFlow."
+          },
+          {
+            label: "Question outside provided context",
+            detail: "If a user asks something not present in the retrieved context, Rules 1–3 instruct the model to state that the information is not available instead of inventing details."
+          }
+        ]
+      }
+    ];
+
+    /* ========================================================================
+       STATE & DOM REFERENCES
+       ======================================================================== */
+    let currentStepIndex = 0;
+    let activeDimension = "all"; // "all" | "what" | "how" | "role" | "why"
+    let activeExampleIndex = 0;
+
+    const pipelineStrip = document.getElementById("pipelineStrip");
+    const stepSelect = document.getElementById("stepSelect");
+    const prevStepBtn = document.getElementById("prevStepBtn");
+    const nextStepBtn = document.getElementById("nextStepBtn");
+    const progressStepText = document.getElementById("progressStepText");
+    const progressPercentText = document.getElementById("progressPercentText");
+    const progressFill = document.getElementById("progressFill");
+    const stepDetailContainer = document.getElementById("stepDetailContainer");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function initNavigation() {
+      pipelineStrip.innerHTML = "";
+      stepSelect.innerHTML = "";
+
+      STEPS.forEach((step, idx) => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "pipeline-pill";
+        pill.dataset.stepIndex = idx;
+        pill.innerHTML = `
+          <span class="step-num">${escapeHtml(step.stepLabel)}</span>
+          <span class="step-short">${escapeHtml(step.shortTitle)}</span>
+          <span class="step-file">${escapeHtml(step.file)}</span>
+        `;
+        pill.addEventListener("click", () => goToStep(idx));
+        pipelineStrip.appendChild(pill);
+
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = `${step.stepLabel}: ${step.shortTitle} (${step.file})`;
+        stepSelect.appendChild(opt);
+      });
+    }
+
+    function goToStep(index) {
+      if (index < 0 || index >= STEPS.length) return;
+      currentStepIndex = index;
+      activeExampleIndex = 0;
+      renderStep();
+    }
+
+    function renderStep() {
+      const step = STEPS[currentStepIndex];
+      const totalSteps = STEPS.length - 1;
+      const pct = Math.round((currentStepIndex / totalSteps) * 100);
+
+      progressStepText.textContent = `Step ${step.id} of ${totalSteps}`;
+      progressPercentText.textContent = `${pct}% Along Pipeline`;
+      progressFill.style.width = `${pct}%`;
+
+      prevStepBtn.disabled = currentStepIndex === 0;
+      nextStepBtn.disabled = currentStepIndex === STEPS.length - 1;
+      stepSelect.value = currentStepIndex;
+
+      document.querySelectorAll(".pipeline-pill").forEach((pill, idx) => {
+        pill.classList.toggle("active", idx === currentStepIndex);
+      });
+
+      const isAll = activeDimension === "all";
+      const gridClass = isAll ? "dimensions-grid four-col" : "dimensions-grid";
+
+      const showWhat = isAll || activeDimension === "what";
+      const showHow = isAll || activeDimension === "how";
+      const showRole = isAll || activeDimension === "role";
+      const showWhy = isAll || activeDimension === "why";
+
+      const currentExample = step.examples[activeExampleIndex] || step.examples[0];
+
+      stepDetailContainer.innerHTML = `
+        <div class="step-header">
+          <div class="step-title-group">
+            <span class="badge">${escapeHtml(step.stepLabel)}</span>
+            <h3>${escapeHtml(step.title)}</h3>
+            <p class="step-tagline">${escapeHtml(step.tagline)}</p>
+          </div>
+          <span class="file-chip">${escapeHtml(step.file)}</span>
+        </div>
+
+        <div class="dim-tabs" role="tablist" aria-label="Explanation aspects">
+          <button type="button" class="dim-tab ${activeDimension === "all" ? "active" : ""}" data-dim="all">All 4 Aspects</button>
+          <button type="button" class="dim-tab ${activeDimension === "what" ? "active" : ""}" data-dim="what">1. What Happens</button>
+          <button type="button" class="dim-tab ${activeDimension === "how" ? "active" : ""}" data-dim="how">2. How It Works (Code)</button>
+          <button type="button" class="dim-tab ${activeDimension === "role" ? "active" : ""}" data-dim="role">3. Role in Pipeline</button>
+          <button type="button" class="dim-tab ${activeDimension === "why" ? "active" : ""}" data-dim="why">4. Why Designed This Way</button>
+        </div>
+
+        <div class="${gridClass}">
+          ${showWhat ? `
+            <div class="dim-panel ${activeDimension === "what" ? "highlighted" : ""}">
+              <h4 class="dim-panel-title"><span class="dim-dot"></span>What Happens at This Step</h4>
+              <ul>
+                ${step.whatHappens.map(item => `<li>${escapeHtml(item)}</li>`).join("")}
+              </ul>
+            </div>
+          ` : ""}
+
+          ${showHow ? `
+            <div class="dim-panel ${activeDimension === "how" ? "highlighted" : ""}">
+              <h4 class="dim-panel-title"><span class="dim-dot teal"></span>How It Happens (Mechanics &amp; Values)</h4>
+              <ul>
+                ${step.howItWorks.map(item => `<li>${escapeHtml(item)}</li>`).join("")}
+              </ul>
+            </div>
+          ` : ""}
+
+          ${showRole ? `
+            <div class="dim-panel ${activeDimension === "role" ? "highlighted" : ""}">
+              <h4 class="dim-panel-title"><span class="dim-dot violet"></span>Role of This Step</h4>
+              <p>${escapeHtml(step.role)}</p>
+            </div>
+          ` : ""}
+
+          ${showWhy ? `
+            <div class="dim-panel ${activeDimension === "why" ? "highlighted" : ""}">
+              <h4 class="dim-panel-title"><span class="dim-dot amber"></span>Why It Is Designed This Way</h4>
+              <p>${escapeHtml(step.whyDesigned)}</p>
+            </div>
+          ` : ""}
+        </div>
+
+        ${showHow ? `
+          <div class="code-box">
+            <div class="code-header">
+              <span>${escapeHtml(step.codeFile)}</span>
+              <button type="button" class="copy-btn" id="copyCodeBtn">Copy Snippet</button>
+            </div>
+            <pre class="code-pre" id="activeCodeBlock">${escapeHtml(step.codeSnippet)}</pre>
+          </div>
+        ` : ""}
+
+        <div class="examples-box">
+          <h4>Concrete Examples for This Step</h4>
+          <div class="example-chips">
+            ${step.examples.map((ex, i) => `
+              <button type="button" class="example-btn ${i === activeExampleIndex ? "active" : ""}" data-ex-idx="${i}">
+                ${escapeHtml(ex.label)}
+              </button>
+            `).join("")}
+          </div>
+          <div class="example-detail">${escapeHtml(currentExample.detail)}</div>
+        </div>
+      `;
+
+      document.querySelectorAll(".dim-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          activeDimension = tab.dataset.dim;
+          renderStep();
+        });
+      });
+
+      document.querySelectorAll(".example-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeExampleIndex = Number(btn.dataset.exIdx);
+          renderStep();
+        });
+      });
+
+      const copyBtn = document.getElementById("copyCodeBtn");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", () => {
+          const textToCopy = step.codeSnippet;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(textToCopy).then(() => {
+              copyBtn.textContent = "Copied!";
+              setTimeout(() => { copyBtn.textContent = "Copy Snippet"; }, 1400);
+            }).catch(() => {});
+          }
+        });
+      }
+    }
+
+    prevStepBtn.addEventListener("click", () => goToStep(currentStepIndex - 1));
+    nextStepBtn.addEventListener("click", () => goToStep(currentStepIndex + 1));
+    stepSelect.addEventListener("change", (e) => goToStep(Number(e.target.value)));
+
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowRight") {
+        goToStep(Math.min(STEPS.length - 1, currentStepIndex + 1));
+      } else if (e.key === "ArrowLeft") {
+        goToStep(Math.max(0, currentStepIndex - 1));
+      }
+    });
+
+    /* ========================================================================
+       SIMULATOR TABS & HYBRID + RERANKER SIMULATOR
+       ======================================================================== */
+    const tabHybridSim = document.getElementById("tabHybridSim");
+    const tabChunkSim = document.getElementById("tabChunkSim");
+    const hybridSimPanel = document.getElementById("hybridSimPanel");
+    const chunkSimPanel = document.getElementById("chunkSimPanel");
+
+    tabHybridSim.addEventListener("click", () => {
+      tabHybridSim.classList.add("active");
+      tabHybridSim.setAttribute("aria-selected", "true");
+      tabChunkSim.classList.remove("active");
+      tabChunkSim.setAttribute("aria-selected", "false");
+      hybridSimPanel.style.display = "block";
+      chunkSimPanel.style.display = "none";
+    });
+
+    tabChunkSim.addEventListener("click", () => {
+      tabChunkSim.classList.add("active");
+      tabChunkSim.setAttribute("aria-selected", "true");
+      tabHybridSim.classList.remove("active");
+      tabHybridSim.setAttribute("aria-selected", "false");
+      chunkSimPanel.style.display = "block";
+      hybridSimPanel.style.display = "none";
+      renderChunkVisualizer();
+    });
+
+    const semWeightSlider = document.getElementById("semWeightSlider");
+    const kwWeightSlider = document.getElementById("kwWeightSlider");
+    const distSlider = document.getElementById("distSlider");
+    const kwRatioSlider = document.getElementById("kwRatioSlider");
+    const rerankScoreSlider = document.getElementById("rerankScoreSlider");
+
+    const sampleCandidates = [
+      { id: "python.txt_0", label: "Intro & Syntax", sem: 0.84, kw: 0.25, rerank: 64 },
+      { id: "python.txt_1", label: "Creator & 1991", sem: 0.78, kw: 0.50, rerank: 88 },
+      { id: "python.txt_2", label: "AI & ML Uses", sem: 0.75, kw: 0.50, rerank: 72 },
+      { id: "python.txt_3", label: "Libraries (NumPy, Pandas)", sem: 0.71, kw: 0.75, rerank: 97 }
+    ];
+
+    function updateHybridSimulator() {
+      const wSem = parseFloat(semWeightSlider.value);
+      const wKw = parseFloat(kwWeightSlider.value);
+      const dist = parseFloat(distSlider.value);
+      const kwRatio = parseFloat(kwRatioSlider.value);
+      const rerankScore = parseFloat(rerankScoreSlider.value);
+
+      document.getElementById("semWeightVal").textContent = wSem.toFixed(2);
+      document.getElementById("kwWeightVal").textContent = wKw.toFixed(2);
+      document.getElementById("distVal").textContent = dist.toFixed(2);
+      document.getElementById("kwRatioVal").textContent = kwRatio.toFixed(2);
+      document.getElementById("rerankScoreVal").textContent = rerankScore.toFixed(0);
+
+      const semScore = 1 / (1 + dist);
+      const combined = wSem * semScore + wKw * kwRatio;
+
+      document.getElementById("calcSemScore").textContent = semScore.toFixed(4);
+      document.getElementById("calcCombinedScore").textContent = combined.toFixed(4);
+      document.getElementById("calcRerankScore").textContent = `${rerankScore.toFixed(0)} / 100`;
+
+      const computedList = sampleCandidates.map(c => ({
+        ...c,
+        hybrid: wSem * c.sem + wKw * c.kw
+      }));
+
+      // Sort by re-rank score descending to highlight top-3 re-ranked chunks
+      const sortedByRerank = [...computedList].sort((a, b) => b.rerank - a.rerank);
+      const top3Ids = new Set(sortedByRerank.slice(0, 3).map(item => item.id));
+
+      const tbody = document.querySelector("#candidateSimTable tbody");
+      tbody.innerHTML = computedList
+        .sort((a, b) => b.hybrid - a.hybrid)
+        .map(row => `
+          <tr class="${top3Ids.has(row.id) ? "top-rerank" : ""}">
+            <td><strong>${escapeHtml(row.id)}</strong><br><span style="color:var(--text-muted);font-size:0.78rem;">${escapeHtml(row.label)}</span></td>
+            <td>${row.sem.toFixed(2)}</td>
+            <td>${row.kw.toFixed(2)}</td>
+            <td><strong>${row.hybrid.toFixed(3)}</strong></td>
+            <td>${row.rerank}/100 ${top3Ids.has(row.id) ? "★ Top-3" : ""}</td>
+          </tr>
+        `).join("");
+    }
+
+    [semWeightSlider, kwWeightSlider, distSlider, kwRatioSlider, rerankScoreSlider].forEach(el => {
+      el.addEventListener("input", updateHybridSimulator);
+    });
+
+    /* ========================================================================
+       CHUNKING & OVERLAP VISUALIZER
+       ======================================================================== */
+    const chunkSizeSlider = document.getElementById("chunkSizeSlider");
+    const overlapSlider = document.getElementById("overlapSlider");
+    const chunkSampleInput = document.getElementById("chunkSampleInput");
+    const chunkVisualizerOutput = document.getElementById("chunkVisualizerOutput");
+
+    function renderChunkVisualizer() {
+      const chunkSize = Math.max(1, parseInt(chunkSizeSlider.value, 10));
+      let overlap = parseInt(overlapSlider.value, 10);
+      if (overlap >= chunkSize) {
+        overlap = Math.max(0, chunkSize - 1);
+        overlapSlider.value = overlap;
+      }
+
+      document.getElementById("chunkSizeVal").textContent = chunkSize;
+      document.getElementById("overlapVal").textContent = overlap;
+
+      const words = chunkSampleInput.value.trim().split(/\s+/).filter(Boolean);
+      const step = Math.max(1, chunkSize - overlap);
+      const chunks = [];
+      let start = 0;
+      let chunkId = 0;
+
+      while (start < words.length && chunkId < 25) {
+        const end = Math.min(words.length, start + chunkSize);
+        const slice = words.slice(start, end);
+        const overlapCount = chunkId === 0 ? 0 : Math.min(overlap, slice.length);
+
+        const formattedWords = slice.map((w, idx) => {
+          const isOverlap = idx < overlapCount;
+          const clean = w.toLowerCase().replace(/[^a-z]/g, "");
+          const isFact = clean === "guido" || clean === "van" || clean === "rossum";
+          let out = escapeHtml(w);
+          if (isFact) out = `<span class="fact-highlight">${out}</span>`;
+          if (isOverlap) out = `<span class="overlap-span">${out}</span>`;
+          return out;
+        });
+
+        chunks.push({
+          chunkId,
+          start,
+          end: end - 1,
+          html: formattedWords.join(" ")
+        });
+
+        chunkId += 1;
+        start += step;
+      }
+
+      if (!words.length) {
+        chunkVisualizerOutput.innerHTML = `<div class="chunk-card"><div class="chunk-text">Enter some text to see chunks.</div></div>`;
+        return;
+      }
+
+      chunkVisualizerOutput.innerHTML = chunks.map(c => `
+        <div class="chunk-card">
+          <div class="chunk-meta">
+            <span>source: "python.txt"</span>
+            <span>chunk_id: ${c.chunkId}</span>
+            <span>words [${c.start}..${c.end}]</span>
+          </div>
+          <div class="chunk-text">${c.html}</div>
+        </div>
+      `).join("");
+    }
+
+    [chunkSizeSlider, overlapSlider, chunkSampleInput].forEach(el => {
+      el.addEventListener("input", renderChunkVisualizer);
+    });
+
+    /* ========================================================================
+       INITIALIZE APP
+       ======================================================================== */
+    initNavigation();
+    renderStep();
+    updateHybridSimulator();
+  </script>
+</body>
+</html>
