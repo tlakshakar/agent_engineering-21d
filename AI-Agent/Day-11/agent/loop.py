@@ -156,7 +156,7 @@ async def run_agent_loop(
             add_task(state, task)
 
 
-    # The notebook now holds our request, the tasks and max_steps
+    # The notebook now holds our request, the tasks, the memories and max_steps
     print("\nUpdated state")
     print("-------------")
     print(f"{state}")
