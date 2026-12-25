@@ -28,13 +28,11 @@ def build_rag(
         overlap=50,  # 50 words of overlap between chunks.
     )
 
-    embedded_chunks = embed_chunks(  # Generate embedding vectors for every chunk.
-        chunks  # List of chunks created above.
-    )
+    # Generate embedding vectors for every chunk.
+    embedded_chunks = embed_chunks(chunks) # --> [{"text": "...", "source": "python.txt", "chunk_id": 0, "embedding": [0.012, ...]}, ...]
 
-    add_chunks(  # Store the embedded chunks in ChromaDB.
-        embedded_chunks  # List of chunks with embeddings.
-    )
+    # Store the embedded chunks in ChromaDB.
+    add_chunks(embedded_chunks)
 
     return embedded_chunks  # Return the list of embedded chunks.
 

@@ -39,4 +39,4 @@ def embed_chunks(chunks):  # Define a function that adds embedding vectors to a 
             "embedding": embedding,  # Attach the newly created embedding vector.
         })
 
-    return embedded_chunks  # Return the list of chunks with their embeddings attached.
+    return embedded_chunks  # Return the list of chunks with their embeddings attached. ==> [{"text": "...", "source": "python.txt", "chunk_id": 0, "embedding": [0.012, ...]}, ...]

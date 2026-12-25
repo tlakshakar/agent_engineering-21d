@@ -31,7 +31,14 @@ def create_chunks(  # Define a function to split text into chunks.
 
         start += chunk_size - overlap  # Move 'start' forward, stepping back by 'overlap' words to keep context.
 
-    return chunks  # Return the full list of chunk dictionaries.
+
+    # Return the full list of chunk dictionaries.
+    # chunks ==> [ 
+    #   {"text": "Python Programming...", "source": "python.txt", "chunk_id": 0}, 
+    #   {"text": "...", "source": "python.txt", "chunk_id": 1}, ... 
+    # ]
+    
+    return chunks
 
 # full list of chunk dictionaries
 # [

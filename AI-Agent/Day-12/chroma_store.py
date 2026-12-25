@@ -60,6 +60,9 @@ def add_chunks(chunks):  # Define a function to insert or update chunks in Chrom
         #     ],
         # }
     
+    
+    
+    # Why we do it - So search is fast and data survives a restart.
     collection.upsert(  # Insert new records or update existing ones with matching IDs in ChromaDB.
         ids=ids,  # Pass all chunk IDs.
         documents=documents,  # Pass all chunk texts.
