@@ -1,0 +1,2 @@
+# Install chromaDB
+pip install chromaDB
