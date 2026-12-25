@@ -1,0 +1,83 @@
+TEST CASES
+
+Total test cases: 15
+
+TC ID: REG-001
+Scenario: Register with all valid mandatory details
+Expected Results: Account should be created successfully.
+————————————————————————
+
+TC ID: REG-002
+Scenario: Register without first name
+Expected Results:
+Required-field validation should appear. 
+————————————————————————
+
+TC ID: REG-003
+Scenario: Register without last name
+Expected Results:
+Required-field validation should appear. 
+————————————————————————
+
+TC ID: REG-004
+Scenario: Register without email
+Expected Results:
+Required-field validation should appear. 
+————————————————————————
+
+TC ID: REG-005
+Scenario: Register with invalid email format Expected
+Results: Email validation should appear. 
+————————————————————————
+
+TC ID: REG-006
+Scenario: Register using an already registered email
+Expected Results: Duplicate email should be rejected.
+————————————————————————
+
+TC ID: REG-007
+Scenario: Register without password
+Expected Results:
+Password validation should appear. 
+————————————————————————
+
+TC ID: REG-008
+Scenario: Register without confirm password Expected
+Results: Required-field validation should appear.
+————————————————————————
+
+TC ID: REG-009
+Scenario: Enter different password and confirm password
+Expected Results: Password mismatch should be reported.
+————————————————————————
+
+TC ID: REG-010
+Scenario: Enter password below minimum allowed length
+Expected Results: Password validation should appear.
+————————————————————————
+
+TC ID: REG-011
+Scenario: Enter password containing special characters
+Expected Results: Password should be accepted if it meets configured
+rules. 
+————————————————————————
+
+TC ID: REG-012
+Scenario: Enter spaces in mandatory fields Expected
+Results: Invalid or blank input should be handled correctly.
+————————————————————————
+
+TC ID: REG-013
+Scenario: Register with optional company name Expected
+Results: Registration should succeed. 
+————————————————————————
+
+TC ID: REG-014
+Scenario: Register with newsletter subscription enabled
+Expected Results: Subscription preference should be saved.
+————————————————————————
+
+TC ID: REG-015
+Scenario: Submit registration form multiple times quickly
+Expected Results: Duplicate account creation should not occur.
+————————————————————————

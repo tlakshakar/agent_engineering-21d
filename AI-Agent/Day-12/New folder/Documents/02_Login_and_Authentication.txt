@@ -1,0 +1,86 @@
+TEST CASES
+
+Total test cases: 15
+
+TC ID: LOG-001
+Scenario: Login using valid email and password Expected
+Results: Customer should log in successfully. 
+————————————————————————
+
+TC ID: LOG-002
+Scenario: Login using incorrect password Expected
+Results: Login should fail with an appropriate message.
+————————————————————————
+
+TC ID: LOG-003
+Scenario: Login using unregistered email Expected
+Results: Login should fail. 
+————————————————————————
+
+TC ID: LOG-004
+Scenario: Submit login without email
+Expected Results:
+Email validation should appear. 
+————————————————————————
+
+TC ID: LOG-005
+Scenario: Submit login without password
+Expected Results:
+Password validation should appear. 
+————————————————————————
+
+TC ID: LOG-006
+Scenario: Enter invalid email format
+Expected Results:
+Appropriate validation should appear. 
+————————————————————————
+
+TC ID: LOG-007
+Scenario: Enter email with leading/trailing spaces
+Expected Results: Input should be handled consistently.
+————————————————————————
+
+TC ID: LOG-008
+Scenario: Enter password with leading/trailing spaces
+Expected Results: Authentication should follow defined password rules.
+————————————————————————
+
+TC ID: LOG-009
+Scenario: Login with incorrect email and password
+Expected Results: Authentication should fail. 
+————————————————————————
+
+TC ID: LOG-010
+Scenario: Verify password is masked
+Expected Results:
+Password should not be displayed in plain text. 
+————————————————————————
+
+TC ID: LOG-011
+Scenario: Refresh page after successful login Expected
+Results: Session should behave according to session policy.
+————————————————————————
+
+TC ID: LOG-012
+Scenario: Navigate to My Account after login Expected
+Results: Correct customer account should be displayed.
+————————————————————————
+
+TC ID: LOG-013
+Scenario: Logout after successful login
+Expected Results:
+Customer session should terminate. 
+————————————————————————
+
+TC ID: LOG-014
+Scenario: Use browser back after logout
+Expected Results:
+Protected account information should not become accessible.
+————————————————————————
+
+TC ID: LOG-015
+Scenario: Attempt login using an inactive or disabled
+account
+Expected Results: Authentication should be rejected, if account
+disabling is configured. 
+————————————————————————

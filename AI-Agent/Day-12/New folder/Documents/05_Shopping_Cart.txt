@@ -1,0 +1,86 @@
+TEST CASES
+
+Total test cases: 15
+
+TC ID: CART-001
+Scenario: Add one product to cart
+Expected Results:
+Product should appear in cart. 
+————————————————————————
+
+TC ID: CART-002
+Scenario: Add multiple different products Expected
+Results: All selected products should appear. 
+————————————————————————
+
+TC ID: CART-003
+Scenario: Add the same product multiple times Expected
+Results: Quantity or line items should follow cart rules.
+————————————————————————
+
+TC ID: CART-004
+Scenario: Update product quantity
+Expected Results: Cart
+quantity should be updated. 
+————————————————————————
+
+TC ID: CART-005
+Scenario: Enter quantity as zero
+Expected Results:
+Application should handle zero quantity according to its rules.
+————————————————————————
+
+TC ID: CART-006
+Scenario: Enter negative quantity
+Expected Results:
+Negative quantity should be rejected. 
+————————————————————————
+
+TC ID: CART-007
+Scenario: Enter alphabetic characters in quantity
+Expected Results: Invalid input should be rejected.
+————————————————————————
+
+TC ID: CART-008
+Scenario: Enter decimal quantity
+Expected Results:
+Invalid quantity should be rejected for non-fractional products.
+————————————————————————
+
+TC ID: CART-009
+Scenario: Remove a product from cart
+Expected Results:
+Selected product should be removed. 
+————————————————————————
+
+TC ID: CART-010
+Scenario: Remove all products from cart Expected
+Results: Empty cart message should appear. 
+————————————————————————
+
+TC ID: CART-011
+Scenario: Verify subtotal calculation
+Expected Results:
+Subtotal should be calculated correctly. 
+————————————————————————
+
+TC ID: CART-012
+Scenario: Verify total after quantity update Expected
+Results: Total should reflect the updated quantity.
+————————————————————————
+
+TC ID: CART-013
+Scenario: Apply a valid discount coupon Expected
+Results: Discount should be applied according to coupon rules.
+————————————————————————
+
+TC ID: CART-014
+Scenario: Apply an invalid or expired coupon Expected
+Results: Appropriate error message should appear.
+————————————————————————
+
+TC ID: CART-015
+Scenario: Refresh the cart page
+Expected Results: Cart
+contents should persist according to cart/session rules.
+————————————————————————

@@ -15,14 +15,14 @@ collection = (  # Get an existing collection or create a new one if it does not 
 )
 
 
-def add_chunks(chunks):  # Define a function to insert or update chunks in ChromaDB.
+def add_chunks(embedded_chunks):  # Define a function to insert or update chunks in ChromaDB.
 
     documents = []  # List to hold the text of each chunk.
     embeddings = []  # List to hold the embedding vector of each chunk.
     ids = []  # List to hold a unique ID string for each chunk.
     metadatas = []  # List to hold metadata dictionaries (source and chunk_id) for each chunk.
 
-    for chunk in chunks:  # Loop over every chunk in 'chunks'.
+    for chunk in embedded_chunks:  # Loop over every chunk in 'chunks'.
 
         documents.append(  # Add the chunk's text to the documents list.
             chunk["text"]  # Chunk text value.

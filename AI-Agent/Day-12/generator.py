@@ -23,24 +23,24 @@ def generate_answer(  # Define a function to generate an answer from retrieved r
     )
 
     prompt = f"""
-Answer the user's question using
-only the provided context.
+            Answer the user's question using
+            only the provided context.
 
-Context:
-{context}
+            Context:
+            {context}
 
-Question:
-{query}
+            Question:
+            {query}
 
-Rules:
+            Rules:
 
-1. Use only the provided context.
-2. Do not invent information.
-3. If the answer is not present,
-   say that the information is
-   not available.
-4. Give a clear and concise answer.
-"""  # Construct the prompt with the retrieved context, user question, and grounding rules.
+            1. Use only the provided context.
+            2. Do not invent information.
+            3. If the answer is not present,
+            say that the information is
+            not available.
+            4. Give a clear and concise answer.
+            """  # Construct the prompt with the retrieved context, user question, and grounding rules.
 
     response = client.chat.completions.create(  # Send the prompt to the Ollama chat model.
         model=MODEL,  # Specify the model to generate the response.

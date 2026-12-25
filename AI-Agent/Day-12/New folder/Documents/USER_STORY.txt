@@ -1,0 +1,109 @@
+# US-001: Customer selects a delivery date and time slot during checkout
+
+## User Storys
+
+**As a** registered or guest customer,
+
+**I want to** select my preferred delivery date and available time slot during checkout,
+
+**So that** I can receive my order at a convenient time.
+
+## Background
+
+Currently, customers can place orders through the checkout process. This enhancement will allow customers to choose an available delivery date and time slot before placing an order.
+
+The system must ensure that customers cannot select past dates, unavailable slots, or slots that have reached their maximum delivery capacity.
+
+## Acceptance Criteria
+
+### AC-01: Display delivery date selection
+
+- The checkout page must display a delivery date selection option.
+- Customers must be able to view available delivery dates.
+- Past dates must not be selectable.
+- Dates outside the configured delivery window must not be selectable.
+
+### AC-02: Display available time slots
+
+- After selecting a delivery date, the system must display available time slots.
+- Each time slot must have a configured maximum delivery capacity.
+- Fully booked slots must be disabled.
+- Customers must be able to select only one time slot per order.
+
+### AC-03: Mandatory delivery selection
+
+- Selecting a delivery date and time slot is mandatory before placing an order.
+- If the customer attempts to place an order without selecting a slot, the system must display a validation message.
+- The order must not be placed until valid delivery details are selected.
+
+### AC-04: Delivery slot capacity management
+
+- The system must maintain the maximum capacity for each delivery slot.
+- Once a slot reaches its maximum capacity, it must become unavailable.
+- Two customers must not be able to book the final available capacity simultaneously.
+- Slot capacity must be updated only after successful order placement or reservation, according to the agreed booking policy.
+
+### AC-05: Change delivery selection
+
+- Customers must be able to change their selected delivery date and time slot before placing the order.
+- The latest valid selection must be saved.
+- Previous selections must not result in duplicate reservations.
+
+### AC-06: Save delivery details with the order
+
+- The selected delivery date and time slot must be saved against the order.
+- Delivery details must be visible on the order confirmation page.
+- Delivery details must also be available in the customer's order history.
+
+### AC-07: Handle unavailable slots
+
+- If a selected slot becomes unavailable before order confirmation, the system must prevent the booking.
+- The customer must receive a meaningful error message.
+- The customer must be able to select another available slot.
+
+## Business Rules
+
+| Rule ID | Business Rule |
+|---|---|
+| BR-01 | Delivery dates must be in the future or otherwise follow the configured same-day delivery policy. |
+| BR-02 | Only configured delivery slots can be selected. |
+| BR-03 | A fully booked slot cannot accept another order. |
+| BR-04 | One order can have only one delivery slot. |
+| BR-05 | Delivery date and time must be stored with the order. |
+| BR-06 | Slot availability must be validated again before order confirmation. |
+| BR-07 | All delivery times must follow the configured store timezone. |
+
+## Example
+
+Assume the store has configured the following delivery slots:
+
+| Delivery Date | Time Slot | Maximum Capacity | Booked | Availability |
+|---|---|---:|---:|---|
+| 28 Dec 2026 | 9 AM - 12 PM | 10 | 6 | Available |
+| 28 Dec 2026 | 12 PM - 3 PM | 10 | 10 | Full |
+| 28 Dec 2026 | 3 PM - 6 PM | 10 | 4 | Available |
+
+A customer selects **28 Dec 2026, 9 AM - 12 PM**.
+
+After a successful booking, the remaining capacity becomes 3, assuming capacity is reserved at successful order placement.
+
+## Expected Outcome
+
+Customers can choose a valid delivery date and time slot during checkout. The system prevents overbooking, stores delivery preferences against orders, and displays the selected delivery information throughout the order lifecycle.
+
+## Out of Scope
+
+- Real-time courier tracking.
+- Courier assignment and route optimization.
+- Changing delivery slots after order placement.
+- Delivery partner mobile application.
+
+These can be considered separate future enhancements.
+
+## Dependencies
+
+- Checkout module.
+- Order management module.
+- Delivery slot configuration.
+- Database changes to store delivery slot information.
+- API support for retrieving and reserving delivery slots.

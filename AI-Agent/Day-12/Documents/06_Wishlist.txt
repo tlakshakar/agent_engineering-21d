@@ -1,0 +1,84 @@
+TEST CASES
+
+Total test cases: 15
+
+TC ID: WIS-001
+Scenario: Add one product to wishlist
+Expected Results:
+Product should be added successfully. 
+————————————————————————
+
+TC ID: WIS-002
+Scenario: Add multiple products to wishlist Expected
+Results: All products should appear. 
+————————————————————————
+
+TC ID: WIS-003
+Scenario: Add the same product multiple times Expected
+Results: Duplicate handling should follow wishlist rules.
+————————————————————————
+
+TC ID: WIS-004
+Scenario: Open wishlist page
+Expected Results: Saved
+products should be displayed. 
+————————————————————————
+
+TC ID: WIS-005
+Scenario: Remove one product from wishlist Expected
+Results: Selected product should be removed. 
+————————————————————————
+
+TC ID: WIS-006
+Scenario: Remove all wishlist products
+Expected Results:
+Empty wishlist message should appear. 
+————————————————————————
+
+TC ID: WIS-007
+Scenario: Move wishlist product to cart
+Expected Results:
+Product should be added to cart. 
+————————————————————————
+
+TC ID: WIS-008
+Scenario: Verify product price in wishlist Expected
+Results: Correct price should be displayed. 
+————————————————————————
+
+TC ID: WIS-009
+Scenario: Refresh wishlist page
+Expected Results:
+Wishlist data should persist according to account/session rules.
+————————————————————————
+
+TC ID: WIS-010
+Scenario: Add wishlist product to cart multiple times
+Expected Results: Cart should follow quantity and duplicate-item rules.
+————————————————————————
+
+TC ID: WIS-011
+Scenario: Access wishlist without logging in Expected
+Results: Guest wishlist behavior should follow application
+configuration. 
+————————————————————————
+
+TC ID: WIS-012
+Scenario: Login after adding products as guest Expected
+Results: Wishlist behavior should follow guest-to-customer merge rules.
+————————————————————————
+
+TC ID: WIS-013
+Scenario: Add an out-of-stock product to wishlist
+Expected Results: Behavior should follow wishlist configuration.
+————————————————————————
+
+TC ID: WIS-014
+Scenario: Verify wishlist product details link Expected
+Results: Correct product details page should open.
+————————————————————————
+
+TC ID: WIS-015
+Scenario: Share wishlist through email, if enabled
+Expected Results: Wishlist should be shared with the intended recipient.
+————————————————————————

@@ -1,0 +1,90 @@
+TEST CASES
+
+Total test cases: 15
+
+TC ID: PDP-001
+Scenario: Open a product details page
+Expected Results:
+Correct product information should appear. 
+————————————————————————
+
+TC ID: PDP-002
+Scenario: Verify product name
+Expected Results: Product
+name should match the selected product. 
+————————————————————————
+
+TC ID: PDP-003
+Scenario: Verify product price
+Expected Results: Correct
+price should be displayed. 
+————————————————————————
+
+TC ID: PDP-004
+Scenario: Verify product description
+Expected Results:
+Product description should be displayed. 
+————————————————————————
+
+TC ID: PDP-005
+Scenario: Verify product image
+Expected Results: Correct
+product image should appear. 
+————————————————————————
+
+TC ID: PDP-006
+Scenario: Select an available product attribute Expected
+Results: Selected attribute should be accepted. 
+————————————————————————
+
+TC ID: PDP-007
+Scenario: Change product quantity
+Expected Results:
+Updated quantity should be reflected. 
+————————————————————————
+
+TC ID: PDP-008
+Scenario: Add product to cart
+Expected Results: Product
+should be added successfully. 
+————————————————————————
+
+TC ID: PDP-009
+Scenario: Add product to wishlist
+Expected Results:
+Product should be added to wishlist.
+————————————————————————
+
+TC ID: PDP-010
+Scenario: Add product to comparison list Expected
+Results: Product should appear in comparison list.
+————————————————————————
+
+TC ID: PDP-011
+Scenario: Open a product using an invalid product URL
+Expected Results: Appropriate error or not-found page should appear.
+————————————————————————
+
+TC ID: PDP-012
+Scenario: Refresh the product details page Expected
+Results: Product information should remain correct.
+————————————————————————
+
+TC ID: PDP-013
+Scenario: Select an unavailable product attribute
+combination
+Expected Results: Invalid selection should be prevented or
+availability communicated. 
+————————————————————————
+
+TC ID: PDP-014
+Scenario: Verify related products
+Expected Results:
+Relevant related products should appear, if configured.
+————————————————————————
+
+TC ID: PDP-015
+Scenario: Submit a product review without mandatory
+information
+Expected Results: Appropriate validation should appear.
+————————————————————————

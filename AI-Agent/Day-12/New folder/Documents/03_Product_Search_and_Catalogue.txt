@@ -1,0 +1,81 @@
+TEST CASES
+
+Total test cases: 15
+
+TC ID: CAT-001
+Scenario: Open the homepage
+Expected Results: Product
+categories and featured products should appear. 
+————————————————————————
+
+TC ID: CAT-002
+Scenario: Open Electronics category
+Expected Results:
+Electronics products should be displayed. 
+————————————————————————
+
+TC ID: CAT-003
+Scenario: Open Apparel category
+Expected Results: Apparel
+products should be displayed. 
+————————————————————————
+
+TC ID: CAT-004
+Scenario: Search using an exact product name Expected
+Results: Matching product should appear. 
+————————————————————————
+
+TC ID: CAT-005
+Scenario: Search using partial product name Expected
+Results: Relevant matching products should appear.
+————————————————————————
+
+TC ID: CAT-006
+Scenario: Search using lowercase product name Expected
+Results: Search should work without case sensitivity, if supported.
+————————————————————————
+
+TC ID: CAT-007
+Scenario: Search using uppercase product name Expected
+Results: Matching results should appear. 
+————————————————————————
+
+TC ID: CAT-008
+Scenario: Search using a nonexistent product Expected
+Results: Appropriate no-results message should appear.
+————————————————————————
+
+TC ID: CAT-009
+Scenario: Search using special characters Expected
+Results: Application should handle input safely.
+————————————————————————
+
+TC ID: CAT-010
+Scenario: Submit search with empty input Expected
+Results: Application should handle empty search appropriately.
+————————————————————————
+
+TC ID: CAT-011
+Scenario: Search using leading/trailing spaces Expected
+Results: Search should handle unnecessary spaces appropriately.
+————————————————————————
+
+TC ID: CAT-012
+Scenario: Navigate between catalogue pages Expected
+Results: Correct products should appear on each page.
+————————————————————————
+
+TC ID: CAT-013
+Scenario: Change product sorting to price low-to-high
+Expected Results: Products should be sorted by ascending price.
+————————————————————————
+
+TC ID: CAT-014
+Scenario: Change product sorting to price high-to-low
+Expected Results: Products should be sorted by descending price.
+————————————————————————
+
+TC ID: CAT-015
+Scenario: Change product display mode, if available
+Expected Results: Products should display in the selected layout.
+————————————————————————

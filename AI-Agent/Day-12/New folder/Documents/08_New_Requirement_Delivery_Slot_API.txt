@@ -1,0 +1,69 @@
+TEST CASES
+
+Total test cases: 12
+
+TC ID: API-DEL-001
+Scenario: Get available delivery dates Expected
+Results: Return valid dates. 
+————————————————————————
+
+TC ID: API-DEL-002
+Scenario: Get slots for a valid date Expected
+Results: Return configured slots and availability.
+————————————————————————
+
+TC ID: API-DEL-003
+Scenario: Request slots for a past date Expected
+Results: Reject invalid date. 
+————————————————————————
+
+TC ID: API-DEL-004
+Scenario: Request slots beyond seven days Expected
+Results: Reject invalid date range. 
+————————————————————————
+
+TC ID: API-DEL-005
+Scenario: Book an available slot
+Expected Results:
+Return successful booking response. 
+————————————————————————
+
+TC ID: API-DEL-006
+Scenario: Book a fully booked slot
+Expected Results:
+Return appropriate conflict response. 
+————————————————————————
+
+TC ID: API-DEL-007
+Scenario: Book a slot without authentication Expected
+Results: Follow configured guest/customer authorization rules.
+————————————————————————
+
+TC ID: API-DEL-008
+Scenario: Submit an invalid slot ID
+Expected Results:
+Return validation error. 
+————————————————————————
+
+TC ID: API-DEL-009
+Scenario: Submit the same booking request twice
+Expected Results: Prevent duplicate booking where the operation requires
+idempotency. 
+————————————————————————
+
+TC ID: API-DEL-010
+Scenario: Two concurrent booking requests for the
+last slot
+Expected Results: Prevent overbooking.
+————————————————————————
+
+TC ID: API-DEL-011
+Scenario: Modify an existing booking Expected
+Results: Update selected slot successfully. 
+————————————————————————
+
+TC ID: API-DEL-012
+Scenario: Verify booking information against order
+details
+Expected Results: Data should remain consistent.
+————————————————————————

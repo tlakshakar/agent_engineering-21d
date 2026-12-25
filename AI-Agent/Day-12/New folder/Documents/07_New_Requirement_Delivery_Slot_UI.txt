@@ -1,0 +1,116 @@
+TEST CASES
+
+Total test cases: 20
+
+TC ID: DEL-001
+Scenario: Open checkout with an eligible physical product
+Expected Results: Delivery date and time selection should appear.
+————————————————————————
+
+TC ID: DEL-002
+Scenario: Verify available dates
+Expected Results: Next
+seven days should be displayed. 
+————————————————————————
+
+TC ID: DEL-003
+Scenario: Verify delivery time slots
+Expected Results:
+All three configured slots should appear. 
+————————————————————————
+
+TC ID: DEL-004
+Scenario: Select a valid delivery date
+Expected Results:
+Selected date should be accepted. 
+————————————————————————
+
+TC ID: DEL-005
+Scenario: Select a valid time slot
+Expected Results:
+Selected slot should be accepted. 
+————————————————————————
+
+TC ID: DEL-006
+Scenario: Attempt to place an order without selecting a
+delivery date
+Expected Results: Order placement should be prevented.
+————————————————————————
+
+TC ID: DEL-007
+Scenario: Attempt to place an order without selecting a
+time slot
+Expected Results: Order placement should be prevented.
+————————————————————————
+
+TC ID: DEL-008
+Scenario: Attempt to select yesterday’s date Expected
+Results: Past date should not be selectable. 
+————————————————————————
+
+TC ID: DEL-009
+Scenario: Attempt to select a date beyond seven days
+Expected Results: Date should not be selectable.
+————————————————————————
+
+TC ID: DEL-010
+Scenario: Attempt to select an expired time slot Expected
+Results: Expired slot should be disabled. 
+————————————————————————
+
+TC ID: DEL-011
+Scenario: Verify slot with nine existing bookings
+Expected Results: Slot should remain available. 
+————————————————————————
+
+TC ID: DEL-012
+Scenario: Verify slot with ten existing bookings Expected
+Results: Slot should be fully booked. 
+————————————————————————
+
+TC ID: DEL-013
+Scenario: Attempt to book a fully booked slot Expected
+Results: Booking should be rejected. 
+————————————————————————
+
+TC ID: DEL-014
+Scenario: Change previously selected delivery date
+Expected Results: New date should be saved. 
+————————————————————————
+
+TC ID: DEL-015
+Scenario: Change previously selected time slot Expected
+Results: New time slot should be saved. 
+————————————————————————
+
+TC ID: DEL-016
+Scenario: Verify delivery information after successful
+order placement
+Expected Results: Correct delivery date and time should
+appear in order details. 
+————————————————————————
+
+TC ID: DEL-017
+Scenario: Add only digital products to cart Expected
+Results: Delivery selection should not be mandatory.
+————————————————————————
+
+TC ID: DEL-018
+Scenario: Add physical and digital products together
+Expected Results: Delivery should be scheduled for eligible physical
+products. 
+————————————————————————
+
+TC ID: DEL-019
+Scenario: Two customers attempt to book the last
+available slot simultaneously
+Expected Results: Only one booking should
+succeed. 
+————————————————————————
+
+TC ID: DEL-020
+Scenario: Selected slot becomes fully booked before final
+order confirmation
+Expected Results: Customer should be asked to select
+another available slot. 
+————————————————————————

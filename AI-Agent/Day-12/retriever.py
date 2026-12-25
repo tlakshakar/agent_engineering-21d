@@ -1,4 +1,37 @@
 # Purpose: Implements vector cosine similarity, semantic search, keyword scoring, and hybrid search.
+# ==============================================================================
+# Purpose:
+#   Provides in-memory vector similarity, semantic search, exact-word keyword
+#   scoring, and weighted hybrid search over a list of pre-embedded chunks.
+#
+# How It Works:
+#   1. cosine_similarity(vector1, vector2):
+#        Computes the cosine similarity between two embedding vectors using
+#        NumPy dot product divided by the product of their L2 norms.
+#   2. semantic_search(query, chunks, top_k=5):
+#        Embeds `query` via `create_embedding`, scores each chunk dictionary's
+#        stored `"embedding"` against `query_embedding`, sorts descending by
+#        `semantic_score`, and returns the top `top_k` results.
+#   3. keyword_score(query, text):
+#        Lowercases and splits `query` and `text` into unique word sets, computes
+#        their intersection (`query_words & text_words`), and returns
+#        `len(matches) / len(query_words)` (or `0.0` if `query_words` is empty).
+#   4. hybrid_search(query, chunks, top_k=5, semantic_weight=0.7, keyword_weight=0.3):
+#        Calculates both semantic similarity and keyword score per chunk, blends
+#        them using `semantic * semantic_weight + keyword * keyword_weight`,
+#        sorts descending by `combined_score`, and returns the top `top_k` items.
+#
+# Role & Design Rationale:
+#   - Semantic search captures conceptual/paraphrased matches even when exact
+#     words differ, while keyword scoring catches exact terms, codes, or IDs.
+#   - Combining them (`0.7` semantic + `0.3` keyword by default) balances meaning
+#     with literal word overlap before downstream re-ranking or generation.
+#   - Operates on in-memory `chunks` dictionaries that already include `"text"`,
+#     `"source"`, `"chunk_id"`, and `"embedding"` (generated with the same
+#     embedding model as the query).
+# ==============================================================================
+
+
 
 import numpy as np  # Import NumPy for vector math operations.
 
