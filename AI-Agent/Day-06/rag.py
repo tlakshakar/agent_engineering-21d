@@ -78,6 +78,7 @@ while True:
             best_score = score
             best_document = filename
     
+    # Which document is matching with user query
     print(f"Best Matched Document : {best_document}")
     
     # Load the content of the best matched document and its content into a variable called context.
@@ -106,3 +107,19 @@ while True:
     ).choices[0].message.content
     
     print(f"\nAI: {response}")
+    
+# ##################################################
+
+# ========================================
+#       My AI Assistant
+# ========================================
+
+# You: What is today's forecast?
+# Best Matched Document : weather.txt
+
+# AI: Today's forecast in Pune, Maharashtra, India on Friday, 25 December 2026, is **Very warm with sunshine and areas of high clouds**. The maximum temperature (High) is **32°C**, while the minimum (Low) is **16°C**. The weather is sunny throughout the day, with temperatures gradually increasing from 22°C at 10:00 AM to 32°C by 4:00 PM. A **1% chance of precipitation during the day** and **3% at night** is noted.
+
+# You: bye
+
+# AI : Goodbye! Have a great day.
+# (.venv) PS C:\Tanuj\AI Agent Engineering\AI-Agent\Day-06>
