@@ -1,2 +1,4 @@
+# Purpose: Holds the pip command needed to install the ChromaDB package.
+
 # Install chromaDB
 pip install chromaDB
