@@ -1,6 +1,18 @@
-Weather forecasting predicts future atmospheric conditions.
+WEATHER REPORT Location: Pune, Maharashtra, India Date: Friday, 25
+December 2026 Last checked: 9:43 AM IST
 
-It uses temperature,
-humidity,
-wind speed,
-and pressure.
+CURRENT CONDITIONS Hazy sunshine Temperature: 18°C
+
+TODAY’S FORECAST Conditions: Very warm, with sunshine and areas of high
+clouds High: 32°C Low: 16°C Chance of precipitation: 1% during the day;
+3% at night
+
+HOURLY FORECAST 10:00 AM - Hazy sunshine, 22°C 11:00 AM - Hazy sunshine,
+25°C 12:00 PM - Hazy sunshine, 28°C 01:00 PM - Hazy sunshine, 29°C 02:00
+PM - Hazy sunshine, 31°C 03:00 PM - Hazy sunshine, 31°C 04:00 PM - Hazy
+sunshine, 32°C 05:00 PM - Hazy sunshine, 31°C 06:00 PM - Hazy sunshine,
+30°C 07:00 PM - Cloudy, 27°C 08:00 PM - Cloudy, 26°C 09:00 PM - Cloudy,
+24°C 10:00 PM - Cloudy, 22°C 11:00 PM - Cloudy, 21°C
+
+Note: This is a snapshot of the forecast available at the time shown
+above. Weather conditions can change.
