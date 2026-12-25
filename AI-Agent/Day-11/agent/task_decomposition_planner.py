@@ -34,7 +34,23 @@ client = OpenAI(
     api_key=os.getenv("API_KEY")
 )
 
+# ==================================================================================
+# CHALLENGE:
+# 
+# MCP server only exposes few tools (current_time, roll_dice, and generate_password, read_file, calculate, etc.,), and decompose_task does not see the available tool list. 
+# So when you ask it to "send an email with a PDF attachment or read and summarize a notes.txt file", the LLM breaks down actions that have no matching tool, and prompt tweaks alone cannot make a small local model (qwen3:1.7b) handle that reliably every time.
+# To handle any arbitrary user prompt cleanly in a production agent, move the guardrails from prompts into Python:
 
+# Step 1: Pass the available tool names and short descriptions into decompose_task so it knows what capabilities actually exist.
+
+# Step 2: Separate every task into one of three explicit modes in the planner: a valid tool call (for example, getting the current time), a direct LLM task (such as summarizing text or answering general knowledge), or an unsupported action (such as sending an email when no email tool exists).
+
+# Step 3: Validate every tool name in Python before executing it, and track task status as pending, completed, failed, or unsupported. Never mark an unsupported action as completed, and never let the agent claim it sent an email or read a file it could not access.
+
+# Step 4: Before finalizing the answer, check task statuses in Python so the final response clearly separates what was completed from what could not be performed due to missing tools.
+
+# The key takeaway in agent engineering is simple: let the LLM propose tasks and tool choices, but let your Python code validate tools, track real status, and enforce completion rules.
+# ==================================================================================
 def decompose_task(user_request) -> list[Any]:
     
     # Build the planning prompt instructing the LLM to split the user's request

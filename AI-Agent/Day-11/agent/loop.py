@@ -185,15 +185,32 @@ async def run_agent_loop(
                 f"{state['current_step'] + 1} ---"
             )
             print("All tasks: FINISHED")
+            
+            # The actual issue is that the LLM decided the task was complete even though one requested action remained.
+            # Our current implementation relies on the LLM to decide whether all requested tasks have been completed. The instruction to finish only after completing everything is a prompt instruction, not a guaranteed programmatic constraint.
+            # For a more reliable implementation, we should explicitly track the requested tasks and their completion status.
+
+            # For example:
+
+            # read_file: completed
+            # calculate: completed
+            # current_time: completed
+            # check_even_number: completed
+            # roll_dice: pending
+            # generate_password: completed
+
+            # Before accepting FINISH, the application should verify that no required task remains pending.
 
             answer = format_answer(state)
 
             finish(state, answer)
             
-            # save_memory(user_request, answer) # saves everything
+            # save_memory(user_request, answer) # saves everything. stores the complete conversation, including the user's question and the assistant's answer.
             
-            # Save the relevant memory
+            # Save the relevant memory. stores only an important fact extracted from that conversation.
             persist_relevant_memory(user_request, answer)
+            
+            # In this program, we have not implemented duplicate checking. So repeating the same conversation may create additional entries.
             
             print("\nLast State")
             print("-"*10)
