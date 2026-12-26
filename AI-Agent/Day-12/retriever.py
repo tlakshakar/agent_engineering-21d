@@ -96,7 +96,18 @@ def semantic_search(  # Define a function to rank chunks purely by semantic vect
 #   print(query)   # Who developed python, and when was it first released?
 #   print(text)    # Python Programming Language Introduction to Python Python is a high-level, general-purpose programming language .....
 # 
-# 
+
+# def keyword_score(query, text):
+
+#     query_words = set(query.lower().split())
+#     text_words = set(text.lower().split())
+
+#     if not query_words:
+#         return 0.0
+
+#     matches = (query_words  &  text_words)
+#     return len(matches) / len(query_words)
+
 STOP_WORDS = {"a", "an", "and", "the", "is", "was", "it", "of", "in", "to",
               "what", "who", "when", "how", "for", "does"}
 
