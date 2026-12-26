@@ -83,6 +83,7 @@ def search(  # Define a function to search ChromaDB using a query embedding vect
         n_results=top_k,  # Ask ChromaDB for the top 'top_k' matches.
     )
     
+    # Output of x =>
     # {
     #     "ids": [
     #         [
