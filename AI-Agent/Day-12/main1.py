@@ -21,14 +21,13 @@ def main():
             if query.lower() in {"exit", "quit"}:
                 break
     
-            results = retrieve(  # Retrieve and re-rank top chunks matching the user's query.
+            # Retrieve and re-rank top chunks matching the user's query.
+            results = retrieve(
                 query,  # User question.
                 top_k=5,  # Retrieve top 5 initial candidates.
             )
     
-            print(  # Print a heading for the final re-ranked sources.
-                "\nRetrieved Sources Ranking:"  # Heading text.
-            )
+            print("\nRetrieved Sources Ranking:")
     
             for result in results:  # Loop through each final retrieved chunk.
     
