@@ -68,7 +68,7 @@ def retrieve1(query, top_k=5):
 
 
 # User query --> Create Query Embedding --> ChromaDB searches similar embeddings  --> Top 5 results
-def retrieve2(  # Define a function to retrieve candidates from ChromaDB, score them, and re-rank.
+def retrieve(  # Define a function to retrieve candidates from ChromaDB, score them, and re-rank.
     query,  # User's search query.
     top_k=5,  # Number of semantic results to fetch and candidates to keep (default 5).
 ):
