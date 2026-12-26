@@ -2,3 +2,8 @@
 
 # Install chromaDB
 pip install chromaDB
+
+
+
+# Run main.py, main1.py files only
+# regression.py, coverage.py and common.py are related to each other
