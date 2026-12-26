@@ -34,7 +34,7 @@
 
 
 import numpy as np  # Import NumPy for vector math operations.
-
+import re
 from embeddings import create_embedding  # Import create_embedding to embed search queries.
 
 
@@ -97,46 +97,30 @@ def semantic_search(  # Define a function to rank chunks purely by semantic vect
 #   print(text)    # Python Programming Language Introduction to Python Python is a high-level, general-purpose programming language .....
 # 
 # 
-def keyword_score(  # Define a function that measures how many query words appear in the chunk text.
-    query,  # User's search query string.
-    text,  # Chunk text string to check against.
-):
-    """Find chunks by meaning (70%) and shared words (30%).
+STOP_WORDS = {"a", "an", "and", "the", "is", "was", "it", "of", "in", "to",
+              "what", "who", "when", "how", "for", "does"}
 
-    Checks every chunk, so an exact word match is not missed just because
-    its meaning score was low.
+def keyword_score(query, text):
+    """Share of the important question words that appear in the text."""
+    def words(value):
+        return (
+                # If value = "Python is a programming language!"
+                # Think of it as cutting a sentence into individual words.
+                
+                set(re.findall(r"\w+", value.lower())) # Finds all individual words in the sentence. --> ['python', 'is', 'a', 'programming', 'language']
+                - STOP_WORDS  # Removes common words from the set. => {'python', 'is', 'a', 'programming', 'language'} - STOP_WORDS
+            
+            ) # --> {'python', 'is', 'programming'}
+
+    query_words = words(query)
+    text_words = words(text)
+    if not query_words:
+        return 0.0
     
-    Returns the top_k chunks with all scores.
-    """
-    # For example,
-       
-    # print(query)   # Who developed python, and when was it first released?
-    # print(text)    # Python Programming Language Introduction to Python Python is a high-level, general-purpose programming language .....
-
-    query_words = set(  # Convert lowercased query words into a unique set.
-        query.lower().split()  # Lowercase the query and split into words.
-    )
-
-    text_words = set(  # Convert lowercased chunk text words into a unique set.
-        text.lower().split()  # Lowercase the text and split into words.
-    )
-
-    if not query_words:  # If the query has no words (for example, an empty string).
-        return 0.0  # Return a score of 0.0 to avoid dividing by zero.
-
-    # finds the common (overlapping) words that appear in both query_words and text_words, and stores that new set of matching words in matches
-    matches = (  # Find the set of words present in both the query and the chunk text.
-        query_words  # Set of query words.
-        &  # Set intersection operator.
-        text_words  # Set of text words.
-    )
-
-    # Quick Example:
-    # 
-    # Query: "Who created Python?" --> len(query_words) = 3 ({"who", "created", "python"}).   
-    # Chunk A has "created" and "python" --> 2 / 3 = 0.67.
-    # Chunk B only has "python" --> 1 / 3 = 0.33
-    return len(matches) / len(query_words)
+    
+    # query_words = {'python', 'programming', 'language'}
+    # text_words = {'python', 'popular', 'programming', 'language'}
+    return len(query_words & text_words) / len(query_words)
 
 
 def hybrid_search(  # Define a function that combines semantic similarity and keyword matching scores.

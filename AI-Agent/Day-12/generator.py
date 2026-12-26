@@ -16,6 +16,7 @@ def generate_answer(  # Define a function to generate an answer from retrieved r
     query,  # User's question.
     results,  # List of top retrieved/re-ranked chunk dictionaries.
 ):
+    NOT_FOUND = "This information is not available in the documents."
 
     context = "\n\n".join(  # Combine all retrieved chunk texts into one context block separated by blank lines.
         result["text"]  # Extract the text from each result dictionary.
@@ -25,6 +26,9 @@ def generate_answer(  # Define a function to generate an answer from retrieved r
     prompt = f"""
             Answer the user's question using
             only the provided context.
+            If the context does not clearly contain the answer, reply with exactly:
+            {NOT_FOUND}
+            Do not guess and do not use outside knowledge.
 
             Context:
             {context}
@@ -50,6 +54,7 @@ def generate_answer(  # Define a function to generate an answer from retrieved r
                 "content": prompt,  # The assembled prompt string.
             }
         ],
+        temperature=0
     )
 
     return (  # Return the model's answer text with surrounding whitespace removed.

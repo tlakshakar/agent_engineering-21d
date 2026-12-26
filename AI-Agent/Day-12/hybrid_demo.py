@@ -18,7 +18,11 @@ chunks = embed_chunks(chunks)
 questions = [
     "What is the expected result for CART-014?",
     "What happens if someone signs up with an email that is already used?",
+    "What happens if Open a product using an invalid product URL?",
     "Can a user see account pages after signing out?",
+    "What is the refund policy?",
+    "What does ERR-4012 mean?",
+    'Can a user see account pages after signing out?'
 ]
 
 for question in questions:

@@ -9,26 +9,22 @@ Expected Results: Delivery date and time selection should appear.
 
 TC ID: DEL-002
 Scenario: Verify available dates
-Expected Results: Next
-seven days should be displayed. 
+Expected Results: Next seven days should be displayed. 
 ————————————————————————
 
 TC ID: DEL-003
 Scenario: Verify delivery time slots
-Expected Results:
-All three configured slots should appear. 
+Expected Results: All three configured slots should appear. 
 ————————————————————————
 
 TC ID: DEL-004
 Scenario: Select a valid delivery date
-Expected Results:
-Selected date should be accepted. 
+Expected Results: Selected date should be accepted. 
 ————————————————————————
 
 TC ID: DEL-005
 Scenario: Select a valid time slot
-Expected Results:
-Selected slot should be accepted. 
+Expected Results: Selected slot should be accepted. 
 ————————————————————————
 
 TC ID: DEL-006
@@ -44,8 +40,8 @@ Expected Results: Order placement should be prevented.
 ————————————————————————
 
 TC ID: DEL-008
-Scenario: Attempt to select yesterday’s date Expected
-Results: Past date should not be selectable. 
+Scenario: Attempt to select yesterday’s date
+Expected Results: Past date should not be selectable. 
 ————————————————————————
 
 TC ID: DEL-009
@@ -54,8 +50,8 @@ Expected Results: Date should not be selectable.
 ————————————————————————
 
 TC ID: DEL-010
-Scenario: Attempt to select an expired time slot Expected
-Results: Expired slot should be disabled. 
+Scenario: Attempt to select an expired time slot
+Expected Results: Expired slot should be disabled. 
 ————————————————————————
 
 TC ID: DEL-011
@@ -64,13 +60,13 @@ Expected Results: Slot should remain available.
 ————————————————————————
 
 TC ID: DEL-012
-Scenario: Verify slot with ten existing bookings Expected
-Results: Slot should be fully booked. 
+Scenario: Verify slot with ten existing bookings 
+Expected Results: Slot should be fully booked. 
 ————————————————————————
 
 TC ID: DEL-013
-Scenario: Attempt to book a fully booked slot Expected
-Results: Booking should be rejected. 
+Scenario: Attempt to book a fully booked slot 
+Expected Results: Booking should be rejected. 
 ————————————————————————
 
 TC ID: DEL-014
@@ -79,8 +75,8 @@ Expected Results: New date should be saved.
 ————————————————————————
 
 TC ID: DEL-015
-Scenario: Change previously selected time slot Expected
-Results: New time slot should be saved. 
+Scenario: Change previously selected time slot 
+Expected Results: New time slot should be saved. 
 ————————————————————————
 
 TC ID: DEL-016
@@ -91,8 +87,8 @@ appear in order details.
 ————————————————————————
 
 TC ID: DEL-017
-Scenario: Add only digital products to cart Expected
-Results: Delivery selection should not be mandatory.
+Scenario: Add only digital products to cart 
+Expected Results: Delivery selection should not be mandatory.
 ————————————————————————
 
 TC ID: DEL-018
