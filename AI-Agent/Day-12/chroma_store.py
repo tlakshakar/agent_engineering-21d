@@ -84,6 +84,7 @@ def search(  # Define a function to search ChromaDB using a query embedding vect
     )
     
     # Output of x =>
+    # -----------
     # {
     #     "ids": [
     #         [
