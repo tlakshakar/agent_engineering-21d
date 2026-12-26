@@ -58,7 +58,8 @@ def retrieve(  # Define a function to retrieve candidates from ChromaDB, score t
 
     # chroma_search() - that step is doing semantic search.
     # 
-    # find and retrieve the top_k stored document chunks in ChromaDB whose embedding vectors are closest (most similar) to a user's query embedding vector
+    # find and retrieve the top_k stored document chunks in ChromaDB whose embedding vectors are closest (most similar) 
+    #   to a user's query embedding vector
     # Query ChromaDB for nearest matching chunks.
     semantic_results: Any = chroma_search(
         query_embedding,  # Query vector.
