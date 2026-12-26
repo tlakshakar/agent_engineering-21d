@@ -104,7 +104,8 @@ def keyword_score(  # Define a function that measures how many query words appea
     """Find chunks by meaning (70%) and shared words (30%).
 
     Checks every chunk, so an exact word match is not missed just because
-    its meaning score was low. Suits small sets and experiments.
+    its meaning score was low.
+    
     Returns the top_k chunks with all scores.
     """
     # For example,
