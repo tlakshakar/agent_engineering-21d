@@ -135,11 +135,11 @@ def keyword_score(query, text):
 
 
 def hybrid_search(  # Define a function that combines semantic similarity and keyword matching scores.
-    query,  # User's search query string.
-    chunks,  # List of chunk dictionaries containing "text", "source", "chunk_id", and "embedding".
-    top_k=5,  # Maximum number of top chunks to return (default 5).
+    query,          # User's search query string.
+    chunks,         # List of chunk dictionaries containing "text", "source", "chunk_id", and "embedding".
+    top_k=5,        # Maximum number of top chunks to return (default 5).
     semantic_weight=0.7,  # Weight given to the semantic similarity score (default 0.7).
-    keyword_weight=0.3,  # Weight given to the keyword score (default 0.3).
+    keyword_weight=0.3,   # Weight given to the keyword score (default 0.3).
 ):
 
     query_embedding = create_embedding(  # Convert the query string into an embedding vector.
