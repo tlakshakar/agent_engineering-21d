@@ -70,6 +70,8 @@ def add_chunks(embedded_chunks):  # Define a function to insert or update chunks
         metadatas=metadatas,  # Pass all chunk metadata dictionaries.
     )
 
+
+# Directly ask ChromaDB to find the most similar chunks using embeddings.
 # find and retrieve the top_k stored document chunks in ChromaDB whose embedding vectors are closest (most similar) to a user's query embedding vector
 def search(  # Define a function to search ChromaDB using a query embedding vector.
     query_embedding,  # Embedding vector of the user's query.
@@ -140,3 +142,20 @@ def search(  # Define a function to search ChromaDB using a query embedding vect
     # }
     
     return x
+
+
+
+# Retrieve all stored chunks from ChromaDB, including their embeddings and metadata.
+def get_all_chunks():
+    """Read every stored chunk, with its embedding, from ChromaDB."""
+    data = collection.get(include=["documents", "metadatas", "embeddings"])
+
+    chunks = []
+    for i in range(len(data["ids"])):
+        chunks.append({
+            "text": data["documents"][i],
+            "source": data["metadatas"][i]["source"],
+            "chunk_id": data["metadatas"][i]["chunk_id"],
+            "embedding": data["embeddings"][i],
+        })
+    return chunks

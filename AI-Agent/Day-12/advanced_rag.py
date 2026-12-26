@@ -10,9 +10,10 @@ from embeddings import (  # Import embedding functions.
 from chroma_store import (  # Import ChromaDB storage and search functions.
     add_chunks,  # Saves embedded chunks to ChromaDB.
     search as chroma_search,  # Searches ChromaDB vectors (aliased as chroma_search).
+    get_all_chunks
 )
 
-from retriever import keyword_score  # Import keyword matching score function.
+from retriever import keyword_score, hybrid_search, semantic_search
 from reranker import rerank  # Import LLM re-ranking function.
 
 # Define a function to chunk, embed, and store a document's text.
@@ -43,7 +44,31 @@ def build_rag(
 # RE-RANK BY LLM
 # =======================================================
 
-def retrieve(  # Define a function to retrieve candidates from ChromaDB, score them, and re-rank.
+# User query --> Create Query Embedding --> Compare against chunks using semantic + keyword scores  --> Calculate combined scores and rank results --> Top 5 results
+def retrieve1(query, top_k=5):
+    """Find the best chunks with hybrid search, then re-rank them."""
+    chunks = get_all_chunks()
+    hybrid_search_candidates = hybrid_search(query, chunks, top_k=top_k)
+    semantic_search_candidates = semantic_search(query, chunks, top_k=top_k)
+    
+    candidates = hybrid_search_candidates
+    # candidates = semantic_search_candidates
+
+    print("\nRetrieved Sources Candidates:")
+    for candidate in candidates:
+        print(f"- {candidate['source']} (chunk {candidate['chunk_id']})")
+
+    return rerank(query, candidates, top_k=3)
+
+
+# =======================================================
+# SEMANTIC & KEYWORD SEARCH
+# RE-RANK BY LLM
+# =======================================================
+
+
+# User query --> Create Query Embedding --> ChromaDB searches similar embeddings  --> Top 5 results
+def retrieve2(  # Define a function to retrieve candidates from ChromaDB, score them, and re-rank.
     query,  # User's search query.
     top_k=5,  # Number of semantic results to fetch and candidates to keep (default 5).
 ):
