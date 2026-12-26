@@ -58,6 +58,10 @@ def semantic_search(  # Define a function to rank chunks purely by semantic vect
     chunks,  # List of chunk dictionaries that already contain an "embedding" key.
     top_k=5,  # Maximum number of top chunks to return (default 5).
 ):
+    """Find chunks by meaning only, checking every chunk in memory.
+
+    Returns the top_k chunks with 'semantic_score'.
+    """
 
     query_embedding = create_embedding(  # Convert the query string into an embedding vector.
         query  # The user query.
@@ -97,6 +101,12 @@ def keyword_score(  # Define a function that measures how many query words appea
     query,  # User's search query string.
     text,  # Chunk text string to check against.
 ):
+    """Find chunks by meaning (70%) and shared words (30%).
+
+    Checks every chunk, so an exact word match is not missed just because
+    its meaning score was low. Suits small sets and experiments.
+    Returns the top_k chunks with all scores.
+    """
     # For example,
        
     # print(query)   # Who developed python, and when was it first released?
