@@ -150,6 +150,7 @@ def hybrid_search(  # Define a function that combines semantic similarity and ke
 
     for chunk in chunks:  # Loop through every chunk in 'chunks'.
 
+        # checks how similar the meaning of the user's query is to the stored test case.
         semantic = cosine_similarity(  # Compute semantic similarity between query and chunk.
             query_embedding,  # Query embedding vector.
             chunk["embedding"],  # Chunk embedding vector.
