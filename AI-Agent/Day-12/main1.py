@@ -6,11 +6,11 @@ from generator import *
 DOCUMENT_DIR = Path("Documents")
 
 def main():
-
+    
     for file_path in DOCUMENT_DIR.glob(pattern="*.txt"):
         file_content = file_path.read_text(encoding="utf-8")
         print(f"Indexing: {file_path.name}")
-        build_rag(file_path.name, file_content)
+        build_rag(file_content, file_path.name)
         
     print("\nAdvanced RAG is ready.")
     
@@ -51,9 +51,5 @@ def main():
             print(answer)  # Print the generated answer to the console.
     
     
-    if __name__ == "__main__":  # Run main() only when this file is executed directly.
-        main()  # Call the main function.
-        
-
 if __name__ == "__main__":
     main()

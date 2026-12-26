@@ -33,8 +33,8 @@ product image should appear.
 ————————————————————————
 
 TC ID: PDP-006
-Scenario: Select an available product attribute Expected
-Results: Selected attribute should be accepted. 
+Scenario: Select an available product attribute 
+Expected Results: Selected attribute should be accepted. 
 ————————————————————————
 
 TC ID: PDP-007
@@ -56,8 +56,8 @@ Product should be added to wishlist.
 ————————————————————————
 
 TC ID: PDP-010
-Scenario: Add product to comparison list Expected
-Results: Product should appear in comparison list.
+Scenario: Add product to comparison list 
+Expected Results: Product should appear in comparison list.
 ————————————————————————
 
 TC ID: PDP-011
@@ -66,8 +66,8 @@ Expected Results: Appropriate error or not-found page should appear.
 ————————————————————————
 
 TC ID: PDP-012
-Scenario: Refresh the product details page Expected
-Results: Product information should remain correct.
+Scenario: Refresh the product details page 
+Expected Results: Product information should remain correct.
 ————————————————————————
 
 TC ID: PDP-013

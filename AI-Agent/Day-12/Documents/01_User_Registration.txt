@@ -26,8 +26,8 @@ Required-field validation should appear.
 ————————————————————————
 
 TC ID: REG-005
-Scenario: Register with invalid email format Expected
-Results: Email validation should appear. 
+Scenario: Register with invalid email format 
+Expected Results: Email validation should appear. 
 ————————————————————————
 
 TC ID: REG-006
@@ -42,8 +42,8 @@ Password validation should appear.
 ————————————————————————
 
 TC ID: REG-008
-Scenario: Register without confirm password Expected
-Results: Required-field validation should appear.
+Scenario: Register without confirm password 
+Expected Results: Required-field validation should appear.
 ————————————————————————
 
 TC ID: REG-009
@@ -63,13 +63,13 @@ rules.
 ————————————————————————
 
 TC ID: REG-012
-Scenario: Enter spaces in mandatory fields Expected
-Results: Invalid or blank input should be handled correctly.
+Scenario: Enter spaces in mandatory fields 
+Expected Results: Invalid or blank input should be handled correctly.
 ————————————————————————
 
 TC ID: REG-013
-Scenario: Register with optional company name Expected
-Results: Registration should succeed. 
+Scenario: Register with optional company name 
+Expected Results: Registration should succeed. 
 ————————————————————————
 
 TC ID: REG-014

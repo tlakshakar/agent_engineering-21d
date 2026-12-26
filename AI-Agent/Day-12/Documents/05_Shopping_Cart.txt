@@ -9,13 +9,13 @@ Product should appear in cart.
 ————————————————————————
 
 TC ID: CART-002
-Scenario: Add multiple different products Expected
-Results: All selected products should appear. 
+Scenario: Add multiple different products 
+Expected Results: All selected products should appear. 
 ————————————————————————
 
 TC ID: CART-003
-Scenario: Add the same product multiple times Expected
-Results: Quantity or line items should follow cart rules.
+Scenario: Add the same product multiple times 
+Expected Results: Quantity or line items should follow cart rules.
 ————————————————————————
 
 TC ID: CART-004
@@ -54,8 +54,8 @@ Selected product should be removed.
 ————————————————————————
 
 TC ID: CART-010
-Scenario: Remove all products from cart Expected
-Results: Empty cart message should appear. 
+Scenario: Remove all products from cart 
+Expected Results: Empty cart message should appear. 
 ————————————————————————
 
 TC ID: CART-011
@@ -65,18 +65,18 @@ Subtotal should be calculated correctly.
 ————————————————————————
 
 TC ID: CART-012
-Scenario: Verify total after quantity update Expected
-Results: Total should reflect the updated quantity.
+Scenario: Verify total after quantity update 
+Expected Results: Total should reflect the updated quantity.
 ————————————————————————
 
 TC ID: CART-013
-Scenario: Apply a valid discount coupon Expected
-Results: Discount should be applied according to coupon rules.
+Scenario: Apply a valid discount coupon 
+Expected Results: Discount should be applied according to coupon rules.
 ————————————————————————
 
 TC ID: CART-014
-Scenario: Apply an invalid or expired coupon Expected
-Results: Appropriate error message should appear.
+Scenario: Apply an invalid or expired coupon 
+Expected Results: Appropriate error message should appear.
 ————————————————————————
 
 TC ID: CART-015

@@ -3,18 +3,18 @@ TEST CASES
 Total test cases: 15
 
 TC ID: LOG-001
-Scenario: Login using valid email and password Expected
-Results: Customer should log in successfully. 
+Scenario: Login using valid email and password 
+Expected Results: Customer should log in successfully. 
 ————————————————————————
 
 TC ID: LOG-002
-Scenario: Login using incorrect password Expected
-Results: Login should fail with an appropriate message.
+Scenario: Login using incorrect password 
+Expected Results: Login should fail with an appropriate message.
 ————————————————————————
 
 TC ID: LOG-003
-Scenario: Login using unregistered email Expected
-Results: Login should fail. 
+Scenario: Login using unregistered email 
+Expected Results: Login should fail. 
 ————————————————————————
 
 TC ID: LOG-004
@@ -57,13 +57,13 @@ Password should not be displayed in plain text.
 ————————————————————————
 
 TC ID: LOG-011
-Scenario: Refresh page after successful login Expected
-Results: Session should behave according to session policy.
+Scenario: Refresh page after successful login 
+Expected Results: Session should behave according to session policy.
 ————————————————————————
 
 TC ID: LOG-012
-Scenario: Navigate to My Account after login Expected
-Results: Correct customer account should be displayed.
+Scenario: Navigate to My Account after login 
+Expected Results: Correct customer account should be displayed.
 ————————————————————————
 
 TC ID: LOG-013
